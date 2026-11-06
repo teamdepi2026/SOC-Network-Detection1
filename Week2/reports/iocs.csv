@@ -1,0 +1,10 @@
+type,value,source_pcap,notes
+Domain,ftp.gizemetiket.com.tr,AgentTesla,"FTP server domain; observed during AgentTesla-associated FTP upload activity"
+IP,93.89.225.40,AgentTesla,"FTP server IP; associated with STOR upload and Suricata AgentTesla alerts"
+Domain,masterunis.net,Pikabot,"Suspicious domain observed in DNS and TLS SNI"
+IP,207.246.99.159,Pikabot,"Resolved IP for masterunis.net; repeated TLS connections observed"
+Domain,shakyastatuestrade.com,Pikabot,"Suspicious domain observed in DNS and TLS SNI"
+IP,143.95.249.177,Pikabot,"Resolved IP for shakyastatuestrade.com; TLS communication observed"
+Domain,tsdandassociates.co.sz,Pikabot,"Suspicious domain observed in DNS"
+IP,41.185.8.61,Pikabot,"Resolved IP for tsdandassociates.co.sz; HTTP traffic observed"
+JA3,51c64c77e60f3980eea90869b68c58a8,Pikabot,"52 Suricata alerts across 52 unique flows; low-confidence JA3 match; does not confirm Dridex attribution"
