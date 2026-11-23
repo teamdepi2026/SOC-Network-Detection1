@@ -1,3 +1,0 @@
-01/31/2025-15:24:29.474563  [**] [1:2063399:1] ET MALWARE Agent Tesla CnC Exfil via TCP [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 10.1.31.101:49779 -> 93.89.225.40:56246
-01/31/2025-15:24:25.142904  [**] [1:2047702:1] ET INFO External IP Lookup Domain (ipify .org) in DNS Lookup [**] [Classification: Misc activity] [Priority: 3] {UDP} 10.1.31.101:61009 -> 10.1.31.1:53
-01/31/2025-15:24:29.302537  [**] [1:2029927:1] ET MALWARE AgentTesla Exfil via FTP [**] [Classification: A Network Trojan was detected] [Priority: 1] {TCP} 10.1.31.101:49778 -> 93.89.225.40:21

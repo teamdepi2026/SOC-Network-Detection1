@@ -1,3 +1,0 @@
-edf6b57d36fb7718af4869dae138b47667d64c6d17dbc20d200e54b8540806db  2023-12-18-TA577-Pikabot-infection-with-Cobalt-Strike.pcap
-181f88f98bebc1e89701152bad54d15ec004988503b77d14425339467c60491b  2025-01-31-AgentTesla-style-data-exifil-over-FTP.pcap
-cde8d60b86440b88e08995ad9a3b3575e5421cba8c38902bddb8575520d51baf  2025-01-31-VIP-Recovery-data-exfil-over-SMTP.pcap
