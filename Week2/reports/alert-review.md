@@ -56,7 +56,7 @@ Telegram-related activity was observed, but the available evidence does not prov
 
 SMTP authentication values are intentionally excluded.
 
-## 4. TA577 / Pikabot – Cobalt Strike
+## 4. TA577 / Pikabot (sample described as including Cobalt Strike)
 
 **PCAP:** `2023-12-18-TA577-Pikabot-infection-with-Cobalt-Strike.pcap`
 
@@ -79,7 +79,7 @@ The repeated JA3 matches across different external endpoints are suspicious and 
 
 **Important note:**
 
-The Spamhaus rule contains the word DROP, but the corresponding Suricata event reported `action: allowed`. Therefore, the traffic was alerted on, not confirmed blocked.
+The Spamhaus rule contains the word DROP, but the corresponding Suricata event reported `action: allowed`. The event was only alerted on; in offline mode nothing is blocked.
 
 **Assessment:**
 
@@ -110,3 +110,23 @@ Suricata successfully identified suspicious network activity across the three PC
 AgentTesla showed FTP-based data exfiltration behavior, while VIP Recovery showed SMTP-based exfiltration behavior. The TA577/Pikabot capture contained repeated suspicious JA3 matches and traffic associated with a listed external IP.
 
 Correlating Suricata alerts with Zeek logs and packet-level evidence reduces false conclusions and supports more accurate SOC triage.
+
+
+<!-- week2-fixes -->
+## Review addendum
+
+**Cobalt Strike.** "Cobalt Strike" comes from the sample's public description. The Suricata output for this capture contains only these alert groups: 52 JA3 (SID 2028765), 4 applayer one-direction, 1 HTTP response mismatch, 1 ZeroSSL certificate, 1 Spamhaus DROP. No Cobalt Strike or beacon signature fired, so Cobalt Strike is not treated as confirmed here.
+
+**Suricata mode.** Suricata ran in offline IDS mode on a PCAP file, so no traffic could be blocked; every alert therefore shows action `allowed`. A rule name containing DROP (for example the Spamhaus DROP rule) does not describe what happened to the traffic.
+
+**File analysis (hash only, the sample was not opened).** `TD.zip` (85,834 bytes, SHA256 `83e9f14a2895c3418f1147e712f86d3e22ad7457932914d704ab2238dc4f6d9a`, MD5 `f17dc5b1c30c512137e62993d1df9b2f`) was downloaded by victim 10[.]0[.]0[.]101 from 41[.]185[.]8[.]61 (Host `tsdandassociates[.]co[.]sz`, `GET /w0ks//?YO=1702920835`, 200) at 2023-12-18 17:33:58 UTC. The hash was computed from the reassembled TCP stream. VirusTotal (checked 2026-11-23) flags it with 33/63 vendors, popular threat label `trojan.cryxos/botload`, family labels cryxos, botload and pikabot, categories trojan and downloader; vendor names indicate a JavaScript downloader inside the archive. This supports the sample's Pikabot description. It does not show that the file was executed, and it does not confirm Cobalt Strike. The delivery host may be a compromised legitimate site and must be verified before blocking.
+
+**JA3 clarification (SID 2028765).** The rule matched JA3 `51c64c77e60f3980eea90869b68c58a8` in 52 flows to 22 destination IPs. For `207[.]246[.]99[.]159` it matched only the first, no-SNI connection; the 125 polling connections to `masterunis[.]net` use JA3 `37f463bf4616ecd445d4a1937da06e19`. In all 52 flows the SNI is empty. The rule remains a low-confidence indicator.
+
+**Certificates (Zeek x509.log).** All 21 destinations on non-standard ports present a self-signed certificate (subject equals issuer) with 365-day validity and a random-looking subject (for example CN `cohoba[.]gold`, `estatesmen[.]lighting`). `masterunis[.]net` uses a Let's Encrypt R3 certificate issued 2023-12-18 13:09:48 UTC and `shakyastatuestrade[.]com` a ZeroSSL certificate issued 2023-10-24. Whether this self-signed pattern is a known Pikabot trait has not been verified and is treated as a hypothesis.
+
+**Assessment.** Spamhaus rule (SID 2400032): 154[.]211[.]12[.]126 is also one of the JA3 flow destinations (port 2967, 2 flows). Pikabot overall: delivery confirmed by hash reputation; suspected C2 activity at medium confidence (see protocol-analysis.md).
+
+**VIP Recovery evidence.** Victim 10[.]1[.]31[.]101 (HELO `DESKTOP-WE9H2FM`) contacted 208[.]91[.]198[.]143:587 (`us2[.]smtp[.]mailhostbox[.]com`). Session 1 (20:23:18 UTC) sent 1,562 bytes, session 2 (20:23:22 UTC) sent 100,267 bytes in 96.7 s; both ended with `250 2.0.0 Ok: queued`. STARTTLS was not used. Queue acceptance is not delivery, and the message content was not reviewed.
+
+**AgentTesla evidence.** Victim 10[.]1[.]31[.]101 sent `STOR` to 93[.]89[.]225[.]40:21 at 2025-01-31 20:24:29 UTC (`226 Transfer complete`); the passive data channel (port 56246) carried 883 bytes. The file name follows the pattern `PW_<user>-DESKTOP-WE9H2FM_2025_01_31_20_24_25.html` (user part masked). Both PCAPs use the same host name and are about one minute apart, so they appear to come from the same victim environment.
