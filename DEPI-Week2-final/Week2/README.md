@@ -106,8 +106,9 @@ The following deliverables were prepared:
 - None of the Week 2 IPs, ports, SNIs or JA3 hashes appear in the Week 1 baseline (weak indicator, different host and network).
 - Not analyzed: internal SMB/Kerberos/LDAP traffic in the Pikabot capture beyond the ordinary AD pattern; payload contents of all samples.
 ## Reproduction
-- Zeek version: TODO paste the output of `zeek --version` from the Kali VM
-- Suricata version: TODO paste the output of `suricata --version`; Emerging Threats Open rules last updated: TODO date of the last `suricata-update`
+* Zeek version: 9.0.1 (`zeek --version`)
+* Suricata version: 8.0.7 (`suricata -V`); Emerging Threats Open rules last updated: 2026-11-06 07:15 (`suricata-update`, rules file `/var/lib/suricata/rules/suricata.rules` modified time)
+  
 - Zeek: `zeek -r pcaps/<file>.pcap`
 - Suricata: `suricata -r pcaps/<file>.pcap -l logs/<sample>/suricata`
 - File hash: TCP stream of 41[.]185[.]8[.]61:80 reassembled with Python/scapy; sample not opened.
