@@ -188,3 +188,26 @@ The analysis demonstrated how Zeek metadata and Suricata signatures can be combi
 The first capture showed FTP-based data exfiltration associated with AgentTesla. The second showed SMTP-based exfiltration associated with VIP Recovery/Snake Keylogger. The third contained suspicious TLS communication and repeated JA3 fingerprint matches in a Pikabot/Cobalt Strike investigation context.
 
 Combining protocol metadata, IDS alerts, and baseline comparison provides a stronger basis for SOC triage than relying on individual alerts alone.
+
+
+<!-- week2-fixes -->
+## Review addendum: Pikabot timeline, timing and baseline comparison
+
+**Timeline (UTC, victim 10[.]0[.]0[.]101).**
+| Time | Event |
+|---|---|
+| 17:33:54 | First victim connection |
+| 17:33:58 | `TD.zip` downloaded from 41[.]185[.]8[.]61 (preceded by `GET /w0ks/?92444881` 200, 197 bytes) |
+| 17:44:57 | First TLS flow to 149[.]28[.]100[.]66:5243, no SNI |
+| 17:51:11 | Flow to 154[.]211[.]12[.]126:2967 (Spamhaus DROP listed) |
+| 18:58:07 onward | 126 TLS connections to 207[.]246[.]99[.]159:443, 125 with SNI `masterunis[.]net` |
+
+The `masterunis[.]net` activity starts about 84 minutes after the download; the first non-standard-port TLS flow starts about 11 minutes after it. The order is a timeline, not proof of causation.
+
+**Connection timing (Zeek conn.log).** 126 connections to 207[.]246[.]99[.]159:443 in 277 s (mean 2.21 s, median 2.12 s, CV 0.61). This is high-frequency polling with jitter, not a fixed-interval beacon. 149[.]28[.]100[.]66:5243 shows 8 connections in bursts of 2-3 about 2 s apart, separated by irregular gaps of 12-40 minutes. Traffic to 10[.]0[.]0[.]10 (ports 53, 88, 135, 389, 445, 138) is ordinary Active Directory traffic and was not treated as suspicious.
+
+**Assessment: suspected C2 activity, medium confidence.** Basis: a VirusTotal-flagged downloader delivered first, 21 destinations on non-standard ports with no SNI and self-signed random-looking certificates, a high-frequency TLS polling pattern, low-confidence JA3 matches and a Spamhaus-listed address. This is an analyst assessment from metadata only; the encrypted payload was not inspected and Cobalt Strike is not confirmed.
+
+**Baseline comparison (Week 1, 33 min 51 s, 279,111 packets, checked 2026-11-23).** The Week 1 baseline contains no packet matching any of: the 25 Pikabot/AgentTesla IPs plus the SMTP server, ports 21/25/465/587/1194/2083/2221/2223/2224/2226/2967/5243/5631/5938/13720/13721/13724/13782/13786, the SNIs masterunis[.]net, shakyastatuestrade[.]com, tsdandassociates[.]co[.]sz, ftp[.]gizemetiket[.]com[.]tr and us2[.]smtp[.]mailhostbox[.]com, or the two Pikabot JA3 hashes (0 matches). Caveat: the baseline is one personal Windows host on a home network captured at night, and about half of its bytes are QUIC, so absence from it is a weak indicator.
+
+**VIP Recovery and AgentTesla.** See the addendum in alert-review.md. Related context (IP lookup services and a Telegram-range connection) is in behavioral-context.md and is not treated as proof of exfiltration.

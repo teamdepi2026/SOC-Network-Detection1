@@ -94,6 +94,23 @@ The following deliverables were prepared:
 - Sensitive authentication credentials are excluded from reports.
 - Original PCAP hashes are retained for integrity verification.
 - Suricata alerts were reviewed in context and were not treated as automatic proof of compromise.
-- Suricata events marked as allowed indicate that the traffic was not blocked by the observed rule action.
+- Suricata ran in offline IDS mode on a PCAP file, so no traffic could be blocked; every alert therefore shows action `allowed`.
 - Findings are limited to the traffic and metadata available in the supplied PCAP files.
 - Observed network indicators should be validated against additional threat intelligence before being used in production blocking decisions.
+
+
+<!-- week2-fixes -->
+## Review addendum
+
+- Cobalt Strike is mentioned in the Pikabot sample's public description; it was not independently confirmed in the traffic analyzed here.
+- Pikabot delivery is confirmed by hash: `TD.zip` (SHA256 `83e9f14a...f6d9a`) is flagged by 33/63 VirusTotal vendors with a pikabot family label. C2 is assessed as suspected, medium confidence.
+- Suricata ran in offline IDS mode on a PCAP file, so no traffic could be blocked; every alert therefore shows action `allowed`.
+- None of the Week 2 IPs, ports, SNIs or JA3 hashes appear in the Week 1 baseline (weak indicator, different host and network).
+- Not analyzed: internal SMB/Kerberos/LDAP traffic in the Pikabot capture beyond the ordinary AD pattern; payload contents of all samples.
+
+## Reproduction
+- Zeek: /bin/sh: 1: zeek: not found
+- Suricata: /bin/sh: 1: suricata: not found; Emerging Threats Open rules last updated on TODO: date of the last suricata-update
+- Zeek: `zeek -r pcaps/<file>.pcap`
+- Suricata: `suricata -r pcaps/<file>.pcap -l logs/<sample>/suricata`
+- File hash: TCP stream of 41[.]185[.]8[.]61:80 reassembled with Python/scapy; sample not opened.
