@@ -107,8 +107,8 @@ The following deliverables were prepared:
 - Not analyzed: internal SMB/Kerberos/LDAP traffic in the Pikabot capture beyond the ordinary AD pattern; payload contents of all samples.
 ## Reproduction
 * Zeek version: 9.0.1 (`zeek --version`)
-* Suricata version: 8.0.7 (`suricata -V`); Emerging Threats Open rules last updated: 2026-11-06 07:15 (`suricata-update`, rules file `/var/lib/suricata/rules/suricata.rules` modified time)
-  
-- Zeek: `zeek -r pcaps/<file>.pcap`
-- Suricata: `suricata -r pcaps/<file>.pcap -l logs/<sample>/suricata`
-- File hash: TCP stream of 41[.]185[.]8[.]61:80 reassembled with Python/scapy; sample not opened.
+* Suricata version: 8.0.7 (`suricata -V`)
+* Emerging Threats Open rules last updated: 2026-11-06 07:15 (`suricata-update`; modified time of `/var/lib/suricata/rules/suricata.rules`)
+* Zeek: `zeek -r pcaps/<file>.pcap`
+* Suricata: `suricata -r pcaps/<file>.pcap -l logs/<sample>/suricata`
+* File hash: TCP stream of 41[.]185[.]8[.]61:80 reassembled with Python/scapy; sample not opened.
