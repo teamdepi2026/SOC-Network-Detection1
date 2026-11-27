@@ -1,0 +1,2 @@
+11/26/2026-18:18:10.524792  [**] [1:3000001:1] LAB Possible TCP SYN scan (many SYNs from one source) [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.111.1:38152 -> 192.168.111.132:6123
+11/26/2026-18:18:22.342572  [**] [1:3000006:1] LAB TCP SYN+FIN illegal flag combo (OS fingerprint probe) [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.111.1:54090 -> 192.168.111.132:22
