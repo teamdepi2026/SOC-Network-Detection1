@@ -240,7 +240,7 @@ Get-FileHash pcaps\*.pcapng -Algorithm SHA256         # evidence hashes
 
 ## Appendix: Pending Hands-on Deliverables
 - [ ] `annotated.pcapng`: open `02-http-handshake.pcapng`, add Packet Comments to SYN (frame 20), SYN/ACK (21), the ACK, GET (23) and 200 (26), then Save As.
-- [ ] `screenshots/io-graph.png`: Statistics > I/O Graphs on the baseline.
+- [ ] `evidence/io-graph.png`: Statistics > I/O Graphs on the baseline.
 - [x] Capture-filter hands-on test: skipped by decision (listed as a limitation).
 - [ ] (Optional) Re-capture SMB after `net use * /delete` to obtain Negotiate/Session Setup.
 - [ ] Do **not** upload `07-baseline.pcapng` or `week1_baseline.pcapng` to a public repository.
