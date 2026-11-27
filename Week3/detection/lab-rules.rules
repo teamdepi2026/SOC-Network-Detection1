@@ -1,0 +1,10 @@
+# Week 3 Suricata rules (lab). Syntax must be checked with: suricata -T -c /etc/suricata/suricata.yaml -S detection/lab-rules.rules
+# Rule 3000001 counts SYN packets per source, not distinct ports; see 4-detection-logic.md for the limitation.
+# 3000004 (JA3 only) also fires on one benign host (20.189.173.18); 3000005 adds the C2 IP to remove that false positive.
+# 3000005 and 3000006 are IOC/flag based and tested only on lab PCAPs.
+alert tcp any any -> $HOME_NET any (msg:"LAB Possible TCP SYN scan (many SYNs from one source)"; flags:S,12; threshold: type both, track by_src, count 100, seconds 10; classtype:attempted-recon; sid:3000001; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET 21 (msg:"LAB Outbound FTP upload (STOR) to external server"; flow:established,to_server; content:"STOR "; depth:5; nocase; classtype:policy-violation; sid:3000002; rev:1;)
+alert tcp $HOME_NET any -> $EXTERNAL_NET [25,587] (msg:"LAB Outbound SMTP DATA to external server"; flow:established,to_server; content:"DATA|0d 0a|"; depth:6; nocase; classtype:policy-violation; sid:3000003; rev:1;)
+alert tls $HOME_NET any -> $EXTERNAL_NET any (msg:"LAB Pikabot polling JA3 (masterunis, Week 2)"; ja3.hash; content:"37f463bf4616ecd445d4a1937da06e19"; classtype:trojan-activity; sid:3000004; rev:1;)
+alert tls $HOME_NET any -> 207.246.99.159 any (msg:"LAB Pikabot JA3 to known C2 207.246.99.159 (high confidence)"; ja3.hash; content:"37f463bf4616ecd445d4a1937da06e19"; classtype:trojan-activity; sid:3000005; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LAB TCP SYN+FIN illegal flag combo (OS fingerprint probe)"; flags:SF+; threshold: type limit, track by_src, count 1, seconds 60; classtype:attempted-recon; sid:3000006; rev:1;)

@@ -58,6 +58,7 @@ The following deliverables were prepared:
 
 - reports/protocol-analysis.md: Detailed protocol analysis findings for all three PCAP samples.
 - reports/alert-review.md: Suricata alert investigation and classification, including true positives, informational events, and alerts requiring further investigation.
+- reports/behavioral-context.md: Context observations (IP lookups, Telegram, user-agent) that are useful for detection but are not IOCs.
 - reports/iocs.csv: Selected Indicators of Compromise identified during the analysis.
 - logs/: Zeek protocol logs and Suricata alert logs.
 - evidence/: Screenshots supporting the investigation findings.
@@ -83,7 +84,7 @@ The following deliverables were prepared:
 
 - Observed repeated TLS connections to suspicious external infrastructure.
 - Identified suspicious domains through DNS queries and TLS SNI.
-- Observed an HTTP download of `TD.zip` (SHA256 in `iocs.csv`), about 126 TLS sessions to one domain in under 5 minutes, and 22 non-standard-port destinations.
+- Observed an HTTP download of `TD.zip` (SHA256 in `iocs.csv`), 126 connections (125 TLS sessions with SNI masterunis.net) to one IP in under 5 minutes, and 21 non-standard-port destinations.
 - Suricata generated 52 JA3-related alerts across 52 unique flows.
 - The JA3 rule reported low confidence for possible Dridex activity. This was treated as a suspicious indicator requiring contextual investigation, not definitive malware attribution.
 - A Spamhaus DROP-listed traffic alert was also observed.
