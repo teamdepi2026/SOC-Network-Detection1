@@ -82,7 +82,7 @@ The Week 3 PCAP is stored in `pcaps/`. Its SHA256 hash is recorded in `pcap-hash
 ## Reproduction
 
 * Suricata version: 8.0.8
-* Zeek version: not recorded (baseline run done by a teammate)
+* Zeek version: 9.0.1 (as recorded in the Week 2 README)
 * Wireshark version: 4.6.7 (Windows host)
 
 Check the rules (`sudo` is needed because `/var/log/suricata/` is not writable by a normal user):
