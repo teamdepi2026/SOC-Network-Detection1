@@ -2,7 +2,7 @@
 
 Author: Khaled Fetooh | Team: DEPI | Date: 2026-11-28
 Status: final. Every number below comes from the Week 2 and Week 3 files in this repository and was
-checked against them on 2026-11-28. Suricata counts are the ones recorded in the Week 3 reports; the saved logs still need a refresh (section 7). AI-written text was only used after it passed `validation/validation-table.md`.
+checked against them on 2026-11-28. Suricata counts are the ones recorded in the Week 3 reports; the saved logs still need a refresh (section 7). Some packet-level details in the Week 3 C2 report were read from screenshots and are marked there for a re-check against the PCAP. AI-written text was only used after it passed `validation/validation-table.md`.
 
 ## 1. Executive Summary
 
@@ -47,11 +47,11 @@ evidence of a confirmed breach.
   self-signed certificates with random-looking common names. They account for 51 of the 52
   Dridex-rule JA3 alerts; Spamhaus DROP-listed `154.211.12.126` is among them.
 - The strongest anomaly in the capture: two identical responses of about 2.15 MB each (about 4.3 MB in total) from `149.28.100.66:5243`, a download from a non-standard port (`protocol-analysis.md` 3.4).
-- DGA not observed: 10 NXDOMAIN replies, all `wpad`. Web shell not observed: 27 HTTP requests, none
+- DGA not observed: 10 NXDOMAIN replies, all for `wpad.sneakytree.farm` (Windows proxy discovery answered by the internal DNS server). Web shell not observed: 27 HTTP requests (3 to the delivery IP `41.185.8.61`, 24 SSDP `M-SEARCH` to `239.255.255.250`), none
   to `.php` or `.aspx`; the victim is a client, not a server. Both checks cover the Pikabot capture only; DNS in the other two captures was not checked.
 - Assessment: suspected C2, medium confidence. Cobalt Strike was not confirmed.
 
-### 3.3 AgentTesla: FTP exfiltration
+### 3.3 AgentTesla: FTP exfiltration (content not reviewed)
 
 - Victim `10.1.31.101` sent FTP `STOR` to `93.89.225.40:21` at 20:24:29 UTC and the server answered
   `226 Transfer complete` 0.34 s later. The data connection on port 56246 carried 883 bytes.
@@ -59,7 +59,7 @@ evidence of a confirmed breach.
   the content was not reviewed. FTP is clear text.
 - Detected by SID 3000002 (1 alert).
 
-### 3.4 VIP Recovery: SMTP exfiltration
+### 3.4 VIP Recovery: SMTP exfiltration (content not reviewed)
 
 - Victim `10.1.31.101` sent SMTP `DATA` twice to `208.91.198.143:587` (`us2.smtp.mailhostbox.com`).
   Sessions of 1,562 B (3.4 s) and 100,267 B (96.7 s). Both were answered `250 2.0.0 Ok: queued`.
@@ -138,7 +138,7 @@ Cobalt Strike.
    only that one illegal combination (3.1, section 7).
 5. Before blocking, verify reputation. `tsdandassociates.co.sz` may be a compromised legitimate
    site, and `208.91.198.143` is a commercial mail host, so a blanket IP block can cut legitimate
-   mail from that provider. Blocking the FTP server IP, the file hash and the FTP domain is lower-risk, but confirm the FTP host is not a compromised legitimate server first; the mail host is an abuse-report case first (3.2, 3.4).
+   mail from that provider. Blocking the FTP server IP, the file hash and the FTP domain is lower-risk, but confirm the FTP host is not a compromised legitimate server first; for the mail host, report the abuse to the provider and verify ownership before any block (3.2, 3.4).
 6. Do not rely on upload size alone as a detection signal. The exfiltration volumes are far below normal
    baseline uploads, so a volume rule on its own would miss both cases (3.5).
 7. Re-tune every threshold on a real network before production use, and keep manual validation of LLM
@@ -147,7 +147,7 @@ Cobalt Strike.
 ## 7. Limitations
 
 - Three public malware PCAPs and one lab capture. Nothing here is a live network, and rules tuned on
-  three samples are fitted to those samples; they will not generalise on their own. This is the main
+  three samples are fitted to those samples; they may not generalise without further tuning. This is the main
   weakness of the week and is stated as such.
 - Metadata only. Encrypted payloads and uploaded files were not inspected, so attribution rests on
   reputation and traffic shape. Nothing is a confirmed breach.
