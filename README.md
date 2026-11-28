@@ -7,6 +7,7 @@ DEPI project: "Network Traffic Analysis & C2/Exfiltration Detection for SOC". Th
 | 1 | Network foundations and traffic capture: protocol map, Wireshark filter cheat sheet, annotated PCAP, baseline traffic summary | [Week1](Week1/) |
 | 2 | Protocol analysis and anomaly identification: Zeek and Suricata analysis of three malware captures, alert review, IOC list | [DEPI-Week2-final/Week2](DEPI-Week2-final/Week2/) |
 | 3 | Recon, C2 and exfiltration detection: Suricata rules, detection logic, scan detection report, C2/exfiltration analysis, MITRE ATT&CK mapping | [Week3](Week3/) |
+| 4 | AI-assisted triage and reporting: local LLM summaries of the PCAP findings, prompt library, manual validation, final SOC report | [Week4](Week4/) |
 
 ## Repository layout
 
