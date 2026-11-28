@@ -199,6 +199,31 @@ Cobalt Strike.
   - Ask for one figure per row and one row per session. The only numeric slip came from a prompt that
     allowed one number to stand for two sessions.
 
+## 9. Comparison: Manual Investigation versus AI-Assisted Investigation
+
+The two approaches were not run on equal terms. The manual investigation worked from packet-level
+evidence; the AI-assisted investigation worked only from the written results of that manual work.
+The comparison below should be read with that distinction in mind.
+
+| Criterion | Manual investigation | AI-assisted investigation (`qwen3.5:9b`, local) |
+|---|---|---|
+| Evidence access | Direct access to packets, Zeek logs and Suricata alerts | Text reports only; cannot see packets and cannot verify claims independently |
+| Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 26 of 34 claims correct, 3 wrong, 5 partly correct; slips in flags, dates and counts |
+| Fabrication risk | Low; every value traces to a log or capture | No IP, domain, hash or port was invented in these runs, but the risk is inherent to a 9B model and was not eliminated |
+| Coverage and completeness | Complete IOC list of 30 rows; DGA and web shell absence recorded | Partial: 8 of the 30 IOC rows; the Pikabot C2 finding is missing from its executive summary; the "not observed" rows were dropped |
+| Handling of structured data | Accurate but labour-intensive | Strong: copied table values, defanging and hashes faithfully |
+| Contextual judgement | Applied caution on attribution (suspected C2, Cobalt Strike not confirmed) and on blocking shared infrastructure | Preserved the "suspected" wording, but over-generalised "lab simulation" and used stronger blocking language than the evidence supports |
+| Detection engineering | Produced six Suricata rules and a Python detector, tested by replay | Could point out rule limits (for example that SID 3000001 counts SYNs, not ports) but produced and tested no rules |
+| Speed of drafting | Slower; every summary written by the analyst | Faster first drafts of summaries, tables and recommendations (durations were not recorded, so no speed figure is claimed) |
+| Reproducibility | High; tools, versions and files are recorded | Limited; temperature, context size, seed and exact model tag were not recorded, so a rerun may differ |
+| Auditability | Evidence chain from capture to conclusion | Requires a separate validation table to establish trust in each statement |
+| Data confidentiality | Local analysis | Local model; no finding data was sent to an online service |
+
+Overall, the AI-assisted method is best described as a force multiplier for documentation, not an
+independent investigator. The manual investigation established the facts; the model helped to
+express them. An analyst remains responsible for every conclusion, and the validation step in
+section 8 is required before any model output enters a report.
+
 ## Appendix: Source Files
 
 - `DEPI-Week2-final/Week2/reports/` (protocol-analysis, alert-review, behavioral-context, iocs.csv)
