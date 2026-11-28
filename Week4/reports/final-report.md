@@ -2,17 +2,14 @@
 
 Author: Khaled Fetooh | Team: DEPI | Date: 2026-11-28
 Status: final. Every number below comes from the Week 2 and Week 3 files in this repository and was
-checked on 2026-11-28. AI-written text was only used after it passed `validation/validation-table.md`.
+checked against them on 2026-11-28. Suricata counts are the ones recorded in the Week 3 reports; the saved logs still need a refresh (section 7). AI-written text was only used after it passed `validation/validation-table.md`.
 
 ## 1. Executive Summary
 
-Four captures were analysed: three public malware traffic samples and one lab Nmap scan. AgentTesla
-stole data over clear-text FTP and VIP Recovery over clear-text SMTP; both were rated high
+Four captures were analysed: three public malware traffic samples and one lab Nmap scan. AgentTesla sent a file out over clear-text FTP and VIP Recovery sent two messages out over clear-text SMTP; both were rated high
 confidence. TA577 / Pikabot downloaded a VirusTotal-flagged ZIP and then polled one server 126 times
 in 277 seconds over TLS; that is assessed as suspected command and control at medium confidence, not
-confirmed Cobalt Strike. The Nmap scan is a controlled lab simulation, not an intrusion. Six Suricata
-rules and a Python detector catch these behaviours and raised no alerts on the seven baseline
-captures. All findings come from metadata: payloads were not decrypted or opened, so nothing here is
+confirmed Cobalt Strike. The Nmap scan is a controlled lab simulation, not an intrusion. Six Suricata rules catch these behaviours on the captures they were built from and raised no alerts on the seven baseline captures. A Python detector covers the same behaviours but has not yet been run on the baseline. All findings come from metadata: payloads were not decrypted or opened, so nothing here is
 evidence of a confirmed breach.
 
 ## 2. Scope and Method
@@ -34,7 +31,7 @@ evidence of a confirmed breach.
 - 20 OS-fingerprinting probes with FIN+SYN+PSH+URG set (an invalid flag combination), all to port 22,
   from 5 source ports with 1 original and 3 retransmissions each.
 - Open ports 22 and 80; HTTP probes `GET /nmaplowercheck?`, `/HNAP1`, `/evox/about`, `POST /sdk`.
-- Detected by SID 3000001 (1 alert) and SID 3000006 (1 alert) on replay.
+- Detected by SID 3000001 (1 alert) and SID 3000006 (1 alert) on replay. SID 3000006 gives 1 alert for the 20 probes because of its limit of 1 alert per source per 60 s.
 
 ### 3.2 TA577 / Pikabot: delivery and suspected C2
 
@@ -49,8 +46,9 @@ evidence of a confirmed breach.
 - 21 external hosts on non-standard ports (for example 5243, 2967, 13724, 1194) with no SNI and
   self-signed certificates with random-looking common names. They account for 51 of the 52
   Dridex-rule JA3 alerts; Spamhaus DROP-listed `154.211.12.126` is among them.
+- The strongest anomaly in the capture: two identical responses of about 2.15 MB each (about 4.3 MB in total) from `149.28.100.66:5243`, a download from a non-standard port (`protocol-analysis.md` 3.4).
 - DGA not observed: 10 NXDOMAIN replies, all `wpad`. Web shell not observed: 27 HTTP requests, none
-  to `.php` or `.aspx`; the victim is a client, not a server.
+  to `.php` or `.aspx`; the victim is a client, not a server. Both checks cover the Pikabot capture only; DNS in the other two captures was not checked.
 - Assessment: suspected C2, medium confidence. Cobalt Strike was not confirmed.
 
 ### 3.3 AgentTesla: FTP exfiltration
@@ -64,7 +62,7 @@ evidence of a confirmed breach.
 ### 3.4 VIP Recovery: SMTP exfiltration
 
 - Victim `10.1.31.101` sent SMTP `DATA` twice to `208.91.198.143:587` (`us2.smtp.mailhostbox.com`).
-  Sessions of 1,562 B and 100,267 B (96.7 s). Both were answered `250 2.0.0 Ok: queued`.
+  Sessions of 1,562 B (3.4 s) and 100,267 B (96.7 s). Both were answered `250 2.0.0 Ok: queued`.
 - No STARTTLS, so the transfer was unencrypted. Queue acceptance is not proof of delivery.
 - The same host name `DESKTOP-WE9H2FM` appears in both 2025-01-31 captures, so they appear to come
   from the same victim environment.
@@ -75,10 +73,12 @@ evidence of a confirmed breach.
 | Capture | Rule alerts |
 |---|---|
 | nmap-scan.pcapng | SID 3000001 x1, SID 3000006 x1 |
-| Pikabot | SID 3000004 x126 (125 to the C2, 1 false positive to `20.189.173.18`), SID 3000005 x125 |
+| Pikabot | SID 3000004 x126 (125 to the suspected C2, 1 to `20.189.173.18` (a different server with the same client JA3, treated as a false positive; ownership not verified)), SID 3000005 x125 |
 | AgentTesla | SID 3000002 x1 |
 | VIP Recovery | SID 3000003 x4 |
 | 7 Week 1 baseline PCAPs (871 packets) | 0 |
+
+The table lists the six custom Suricata rules only. The Python detector (`detect.py`) replay gave: Pikabot, B1 for `207.246.99.159:443` plus 21 B3 findings (22 in total); AgentTesla, E1; VIP Recovery, E2 twice. `detect.py` has not been run on the baseline (`4-detection-logic.md` section 4).
 
 Upload volume is a poor indicator: both exfiltration cases are far below the 3.48 MB normal upload
 seen in the Week 1 baseline.
@@ -131,19 +131,16 @@ Cobalt Strike.
    external servers (SID 3000002, SID 3000003, `detect.py` E1 and E2). Both exfiltration cases in
    this project would be caught by protocol and context alone (3.3, 3.4).
 2. Alert on high-frequency TLS polling to one external IP:port (`detect.py` B1) and on TLS to
-   non-standard ports without SNI (B3). This is what separates the Pikabot traffic from the baseline
-   (3.2).
-3. Enable JA3 in Suricata but always pair the hash with a destination (SID 3000005, not 3000004). JA3
-   alone produced 1 false positive in 126 alerts (3.5).
+   non-standard ports without SNI (B3). These rules fit the Pikabot behaviour in 3.2. They have not yet been run on the baseline, and Week 3 expects possible hits on ports 5222 and 5228 that would need an allow list.
+3. Enable JA3 in Suricata but always pair the hash with a destination (SID 3000005, not 3000004). JA3 alone produced 1 alert to a different server (treated as a false positive) in 126 alerts, measured on one capture (3.5).
 4. Change SID 3000001 to count distinct destination ports instead of total SYNs, or keep the count and
    add a port condition. Extend flag-combination coverage beyond SYN+FIN, since SID 3000006 matches
    only that one illegal combination (3.1, section 7).
 5. Before blocking, verify reputation. `tsdandassociates.co.sz` may be a compromised legitimate
    site, and `208.91.198.143` is a commercial mail host, so a blanket IP block can cut legitimate
-   mail from that provider. Blocking the FTP server IP, the file hash and the FTP domain is
-   lower-risk; the mail host is an abuse-report case first (3.2, 3.4).
-6. Do not use upload size as a detection signal. The exfiltration volumes are far below normal
-   baseline uploads, so a volume rule would miss both cases and flag normal traffic (3.5).
+   mail from that provider. Blocking the FTP server IP, the file hash and the FTP domain is lower-risk, but confirm the FTP host is not a compromised legitimate server first; the mail host is an abuse-report case first (3.2, 3.4).
+6. Do not rely on upload size alone as a detection signal. The exfiltration volumes are far below normal
+   baseline uploads, so a volume rule on its own would miss both cases (3.5).
 7. Re-tune every threshold on a real network before production use, and keep manual validation of LLM
    output as a required step (section 8).
 
@@ -154,7 +151,7 @@ Cobalt Strike.
   weakness of the week and is stated as such.
 - Metadata only. Encrypted payloads and uploaded files were not inspected, so attribution rests on
   reputation and traffic shape. Nothing is a confirmed breach.
-- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. Zero
+- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. The Week 2 addendum quotes a Week 1 baseline of 279,111 packets over 33 min 51 s for IOC checks; the repository does not reconcile the two figures, and this is still to be done. Zero
   alerts there is weak evidence about false positives.
 - Rules 3000004 and 3000005 are IOC based (one JA3, one IP). A new server or a client update evades
   them.
@@ -177,22 +174,22 @@ Cobalt Strike.
   seed were not recorded for the first four runs; they were driven by hand from PowerShell, so those settings
   are unknown. That is a reproducibility gap: a rerun cannot be guaranteed identical.
 - Prompts: `prompts/prompt-library.md`. The four outputs used here are P4 (IOC extraction), P8 (MITRE
-  mapping), P2 (executive summary) and P9 (recommendations). Raw outputs: `ai-outputs/`, unedited.
+  mapping), P2 (executive summary) and P9 (recommendations). Raw outputs: `ai-outputs/` (model text unchanged; each file has a title and a short header added).
 - Validation: `validation/validation-table.md`, 34 claims checked one by one against the Week 2 and
   Week 3 files.
-- Result: 26 correct, 5 partly correct, 3 wrong, 0 invented. No IP, domain, hash or port was made up.
+- Result: 25 correct, 5 partly correct, 4 wrong, 0 invented. No IP, domain or hash was made up. The first MITRE run did print one figure ("1,018 resets") that the Week 3 table lists but no source supports.
 - Second batch: eight more prompts (P1, P3, P4 re-run, P5, P6, P7, P10, P11) ran from a script with fixed
-  settings (temperature 0, seed 42, context 16384, 22 to 422 s per run). 128 claims: 107 correct, 17 partly
-  correct, 4 wrong, 0 invented. Across all twelve runs: 162 claims, 133 correct, 22 partly, 7 wrong, 0 invented.
+  settings (temperature 0, seed 42, context 16384, 22 to 422 s per run). 128 claims: 106 correct, 18 partly correct, 4 wrong, with no IP, domain or hash invented (two ports, 80 and 990, came from general knowledge and are not in the sources). Across all twelve runs: 162 claims, 131 correct, 23 partly, 8 wrong.
   The re-run of P4 asking for every row returned all 41 IOC rows, all correct. The wrong claims in batch 2:
   a suspected C2 server labelled "Confirmed", a misreading of a Suricata `threshold`, and two P10 objections
   to wording the report does not use. Details in `validation/validation-table.md`.
-- The three wrong claims:
+- The four wrong claims in the first batch:
   1. `-sS -V -O` instead of `-sS -sV -O` for the Nmap scan.
   2. "the active traffic represents lab simulations" applied to the three malware captures, which are
      real public malware traffic analysed offline. Only the Nmap capture is a simulation.
   3. "the VirusTotal date 2026-11-23 is in the future". It was five days in the past; the model has no
      clock and reasoned itself into distrusting a valid date.
+  4. "1,018 resets" in the MITRE output. The figure is in the Week 3 MITRE table, but no log, filter or report supports it, so it should not have been repeated.
 - Lessons:
   - The model copies tables faithfully. All 8 IOC rows came back with the right value, sample and
     confidence, and it kept defanging and hashes intact.
@@ -202,8 +199,7 @@ Cobalt Strike.
   - It over-generalises a qualifier from one sample to a whole dataset ("lab simulation").
   - It hedges in the wrong direction: it doubts solid evidence (a high-confidence IOC domain) and
     repeats weak wording ("block immediately") where the source asks for verification first.
-  - Ask for one figure per row and one row per session. The only numeric slip came from a prompt that
-    allowed one number to stand for two sessions.
+  - Ask for one figure per row and one row per session. Numeric slips in the first batch: one number standing for two sessions, and a repeated "1,018 resets" that no source supports.
 
 ## 9. Comparison: Manual Investigation versus AI-Assisted Investigation
 
@@ -214,7 +210,7 @@ The comparison below should be read with that distinction in mind.
 | Criterion | Manual investigation | AI-assisted investigation (`qwen3.5:9b`, local) |
 |---|---|---|
 | Evidence access | Direct access to packets, Zeek logs and Suricata alerts | Text reports only; cannot see packets and cannot verify claims independently |
-| Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 26 of 34 claims correct, 3 wrong, 5 partly correct; slips in flags, dates and counts |
+| Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 131 of 162 claims correct, 23 partly correct, 8 wrong; slips in flags, dates and counts |
 | Fabrication risk | Low; every value traces to a log or capture | No IP, domain, hash or port was invented in these runs, but the risk is inherent to a 9B model and was not eliminated |
 | Coverage and completeness | Complete IOC list of 41 rows; DGA and web shell absence recorded | Partial in the first run: 8 of the 41 IOC rows (a re-run asking for every row returned all 41); the Pikabot C2 finding is missing from its executive summary; the "not observed" rows were dropped |
 | Handling of structured data | Accurate but labour-intensive | Strong: copied table values, defanging and hashes faithfully |
@@ -225,10 +221,22 @@ The comparison below should be read with that distinction in mind.
 | Auditability | Evidence chain from capture to conclusion | Requires a separate validation table to establish trust in each statement |
 | Data confidentiality | Local analysis | Local model; no finding data was sent to an online service |
 
-Overall, the AI-assisted method is best described as a force multiplier for documentation, not an
+Overall, the AI-assisted method is best described as a drafting aid for documentation, not an
 independent investigator. The manual investigation established the facts; the model helped to
 express them. An analyst remains responsible for every conclusion, and the validation step in
 section 8 is required before any model output enters a report.
+
+## Glossary
+
+- **C2 (command and control):** the server an infected machine talks to for instructions.
+- **IOC (indicator of compromise):** a value such as an IP, domain or hash that points to malicious activity.
+- **JA3:** a fingerprint of how a client starts a TLS connection.
+- **SNI:** the server name a client sends at the start of a TLS connection.
+- **DGA:** domain generation algorithm, used by some malware to create many domain names.
+- **STARTTLS:** the SMTP command that upgrades a mail connection to encryption.
+- **CV (coefficient of variation):** spread of the intervals divided by their mean; low means regular timing.
+- **SID:** the Suricata rule number. SIDs 3000001 to 3000006 are this project's rules.
+- **Baseline:** normal traffic from Week 1, used to check that the rules do not fire on harmless activity.
 
 ## Appendix: Source Files
 

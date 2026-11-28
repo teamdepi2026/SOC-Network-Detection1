@@ -93,7 +93,7 @@ You are a SOC analyst assistant. Use only the text I give you. Do not add IPs, d
 - Input: `Week3/detection/lab-rules.rules` and `4-detection-logic.md`.
 - Prompt: `Explain each rule in one sentence and list what it would miss.`
 - Output: `ai-outputs/P11-rules.md`
-- Status: Run, validated (batch 2). 14 of 17 claims correct, 2 partly, 1 wrong: it read `threshold:
+- Status: Run, validated (batch 2). 13 of 17 claims correct, 3 partly, 1 wrong: it read `threshold:
   type limit` as a blind spot for slow probes. Add: "do not infer misses from threshold options".
 
 Note: the starter pack has its own 10 prompts. Replace or merge these with them as needed, and keep

@@ -10,8 +10,7 @@ decide anything on its own.
 Twelve runs were completed on 2026-11-28. The first four (IOC extraction, MITRE mapping, executive
 summary, recommendations) were run by hand; a second batch of eight (per-sample summary, alert triage,
 IOC re-run, IOC note, C2 assessment, exfiltration assessment, limitations check, rule explanation) ran
-from a script with fixed settings. 162 claims were checked: 133 correct, 22 partly correct, 7 wrong,
-0 invented. The full check is in `validation/validation-table.md`.
+from a script with fixed settings. 162 claims were checked: 131 correct, 23 partly correct, 8 wrong, with no IP, domain or hash invented. The full check is in `validation/validation-table.md`.
 
 ## 2. Inputs
 
@@ -50,8 +49,9 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
 ## 5. Repository Structure
 
 - `prompts/prompt-library.md`: each prompt, its input and its output, with run status.
-- `ai-outputs/`: raw model outputs, one file per run, unedited (`task1`-`task4` and `P1`-`P11`).
+- `ai-outputs/`: raw model outputs, one file per run, model text unchanged (a title and a short header were added) (`task1`-`task4` and `P1`-`P11`).
 - `validation/validation-table.md`: claim-by-claim check of the model output.
+- `validation/external-review-notes.md`: independent AI review of the report, with what was applied and what is still open.
 - `reports/final-report.md`: final SOC report.
 - `logs/run-notes.md`: model, prompts, date and what happened on each run.
 - `logs/run-log-batch2.csv`: settings and run time in seconds for each batch 2 run.
