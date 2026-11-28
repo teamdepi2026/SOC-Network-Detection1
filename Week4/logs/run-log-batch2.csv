@@ -1,0 +1,9 @@
+run,model,temperature,seed,num_ctx,seconds,input_chars,output_file
+P1,qwen3.5:9b,0,42,16384,201,25852,Week4/ai-outputs/P1-summary.md
+P3,qwen3.5:9b,0,42,16384,344,10166,Week4/ai-outputs/P3-alert-triage.md
+P4b,qwen3.5:9b,0,42,16384,402,14467,Week4/ai-outputs/P4b-ioc-table-full.md
+P5,qwen3.5:9b,0,42,16384,22,302,Week4/ai-outputs/P5-ioc-note-row1.md
+P6,qwen3.5:9b,0,42,16384,186,3016,Week4/ai-outputs/P6-c2-assessment.md
+P7,qwen3.5:9b,0,42,16384,80,1500,Week4/ai-outputs/P7-exfil-assessment.md
+P10,qwen3.5:9b,0,42,16384,422,15563,Week4/ai-outputs/P10-limitations.md
+P11,qwen3.5:9b,0,42,16384,265,8048,Week4/ai-outputs/P11-rules.md
