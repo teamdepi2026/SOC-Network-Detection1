@@ -1,6 +1,6 @@
 # Week 4 – Manual Validation of Model Output
 
-Model: `qwen3.5:9b` via Ollama (local). Raw outputs: `../ai-outputs/` (unedited).
+Model: `qwen3.5:9b` via Ollama (local). Raw outputs: `../ai-outputs/` (model text unchanged; each file has a title and a short header added).
 Checked by hand on 2026-11-28 against the Week 2 and Week 3 files in this repository.
 
 Result values: **Correct** (matches the source), **Wrong** (the source says something else),
@@ -18,14 +18,12 @@ This section covers the first four runs. A second batch of eight runs (P1, P3, P
 | Output | Prompt | Claims checked | Correct | Partly | Wrong | Invented |
 |---|---|---|---|---|---|---|
 | `task1-ioc-table.md` | P4 IOC extraction | 8 | 8 | 0 | 0 | 0 |
-| `task2-mitre.md` | P8 MITRE mapping | 12 | 10 | 1 | 1 | 0 |
+| `task2-mitre.md` | P8 MITRE mapping | 12 | 9 | 1 | 2 | 0 |
 | `task3-exec-summary.md` | P2 Executive summary | 6 | 4 | 1 | 1 | 0 |
 | `task4-recommendations.md` | P9 Recommendations | 8 | 4 | 3 | 1 | 0 |
-| **Total** | | **34** | **26** | **5** | **3** | **0** |
+| **Total** | | **34** | **25** | **5** | **4** | **0** |
 
-Nothing was invented: every IP, domain, hash, port and count the model printed exists in a source
-file. The errors are transcription slips, one wrong inference about a date, and one characterisation
-that over-generalised "lab simulation" to the malware captures.
+No IP, domain or hash was invented. The errors are transcription slips, one wrong inference about a date, one characterisation that over-generalised "lab simulation" to the malware captures, and one repeated figure ("1,018 resets") that no source supports.
 
 ## Reference values (copied from the sources, not changed)
 
@@ -71,7 +69,7 @@ complete; see Coverage gaps below.
 |---|---|---|---|---|---|
 | 9 | `T1595: 1,069 SYN packets from one host to one target` | 1,069 SYN-without-ACK packets, one source to one target | `1-scan-detection-report.md` 3.1 | Correct | |
 | 10 | `in a lab Nmap scan (-sS -V -O)` | `-sS -sV -O` style scan | `1-scan-detection-report.md` 1 | **Wrong** | `-V` is not Nmap's version-detection flag; the source says `-sV`. |
-| 11 | (omitted) `1,018 resets` | The figure is in the Week 3 MITRE table, but no filter, log or report in the repo supports it | `3-mitre-attack-mapping.md` | Omitted by the model | Left out of the final report because it cannot be re-derived from anything committed. |
+| 11 | `1,018 resets` (printed after the T1595 line) | The figure is in the Week 3 MITRE table, but no filter, log or report in the repo supports it | `3-mitre-attack-mapping.md` | **Wrong** | The model repeated a figure that cannot be re-derived from anything committed. It is left out of the final report. The first version of this table wrongly said the model omitted it. |
 | 12 | `T1592: 20 OS-fingerprinting probe packets with FIN+SYN+PSH+URG set ... all to port 22 (5 probes, 1 original + 3 retransmissions each)` | 20 packets, 5 source ports, 1 original + 3 retransmissions each, all to port 22 | `1-scan-detection-report.md` 3.2 | Correct | The arithmetic (5 x 4 = 20) holds. |
 | 13 | `Suricata SID 3000006 alerts on the FIN+SYN combination` | `flags:SF+`, limit 1 per 60 s per source | `lab-rules.rules` | Correct | |
 | 14 | `T1046: Open ports 22 and 80 identified; GET /nmaplowercheck?, /HNAP1, /evox/about, POST /sdk probes` | Same four probes, ports 22 and 80 | `1-scan-detection-report.md` 3.3 | Correct | |
@@ -108,11 +106,11 @@ complete; see Coverage gaps below.
 
 ## Coverage gaps (omissions, not errors)
 
-- Task 2 dropped the `1,018 resets` figure and the "Not observed" rows (DGA, web shell) that the
+- Task 2 repeated the unsupported `1,018 resets` figure (claim 11) and dropped the "Not observed" rows (DGA, web shell) that the
   Week 3 table has.
 - Task 3 never mentions the Pikabot C2 finding, the main Week 3 result (126 TLS connections, 21
   non-standard-port destinations, suspected C2 at medium confidence).
-- Task 1 returned 8 of the 41 IOC rows (the first draft of this table said 30; `iocs.csv` has 41 data rows), so the IOC table in the final report was rebuilt from
+- Task 1 returned 8 of the 41 IOC rows, and its last row is cut off mid-line in the raw output, so the IOC table in the final report was rebuilt from
   `iocs.csv` rather than taken from the model.
 - Task 4 asked for 6 recommendations; the model gave 5 plus three "unsure" notes.
 
@@ -122,8 +120,9 @@ complete; see Coverage gaps below.
    reader could try.
 2. "Lab simulations" applied to the malware captures (claim 24). This changes what the project
    analysed and had to be fixed before the summary could be used.
-3. "2026-11-23 is in the future" (claim 33). A confident, wrong statement about a date that is in
-   the source; the model cannot be trusted with anything that needs "now".
+3. "2026-11-23 is in the future" (claim 33). A confident, wrong statement about a date that is in the source; the model cannot be trusted with anything that needs "now".
+4. `1,018 resets` (claim 11). A figure that appears in the Week 3 MITRE table but is not supported by any
+   log, filter or report; the model repeated it without checking.
 
 ## What the model did well
 
@@ -149,13 +148,12 @@ Every claim below was checked against the source file named in the table. Result
 | `P6-c2-assessment.md` | P6 C2 assessment | 16 | 13 | 2 | 1 | 0 |
 | `P7-exfil-assessment.md` | P7 Exfiltration assessment | 12 | 12 | 0 | 0 | 0 |
 | `P10-limitations.md` | P10 Limitations check | 6 | 0 | 4 | 2 | 0 |
-| `P11-rules.md` | P11 Rule explanation | 17 | 14 | 2 | 1 | 0 |
-| **Batch 2 total** | | **128** | **107** | **17** | **4** | **0** |
-| Batch 1 total (above) | | 34 | 26 | 5 | 3 | 0 |
-| **All twelve runs** | | **162** | **133** | **22** | **7** | **0** |
+| `P11-rules.md` | P11 Rule explanation | 17 | 13 | 3 | 1 | 0 |
+| **Batch 2 total** | | **128** | **106** | **18** | **4** | **0** |
+| Batch 1 total (above) | | 34 | 25 | 5 | 4 | 0 |
+| **All twelve runs** | | **162** | **131** | **23** | **8** | **0** |
 
-Nothing was invented: every IP, domain, hash, port and count in the outputs exists in a source file. The
-wrong claims are one wrong "Confirmed" label on a suspected C2 server, one misread of what a Suricata
+No IP, domain or hash was invented. Two ports (80 and 990) came from general knowledge, not from the sources (claims 37 and 149). The wrong claims are one wrong "Confirmed" label on a suspected C2 server, one misread of what a Suricata
 threshold does, and two P10 findings that argue against wording the report does not use.
 
 ### Reference values used in batch 2
@@ -264,7 +262,7 @@ report says with what the model itself got wrong, and two section numbers are of
 | 146 | 3000001 fires on 100 SYNs from one source in 10 s to the home network | Same | `lab-rules.rules` | Correct | |
 | 147 | 3000001 misses scans under 100 "ports (or SYNs)"; triggers on busy single-port hosts | The rule counts SYNs, not ports, so "ports" is wrong; the busy-host false positive is in the notes | `4-detection-logic.md` 3 | **Partly** | |
 | 148 | 3000002 detects outbound FTP `STOR` over port 21 | Same | `lab-rules.rules` | Correct | |
-| 149 | 3000002 misses FTPS, `STOU`, `APPE` | `STOU`/`APPE` are not in the rule; FTPS is clear-text-only in the notes | `lab-rules.rules`; `4-detection-logic.md` 3 | Correct | Port 990 is general knowledge, not in the sources. |
+| 149 | 3000002 misses FTPS, `STOU`, `APPE` | `STOU`/`APPE` are not in the rule; FTPS is clear-text-only in the notes | `lab-rules.rules`; `4-detection-logic.md` 3 | **Partly** | Port 990 is general knowledge, not in the sources. |
 | 150 | 3000003 detects outbound SMTP `DATA` on 25 or 587 | Same | `lab-rules.rules` | Correct | |
 | 151 | 3000003 misses port 465 and non-standard SMTP ports | Same | `4-detection-logic.md` 3 | Correct | |
 | 152 | 3000004 fires on JA3 `37f463bf4616ecd445d4a1937da06e19` to any external IP | Same | `lab-rules.rules` | Correct | |
