@@ -5,7 +5,7 @@ model outputs and the source material (Week 2 and Week 3 reports, `iocs.csv`, ru
 told to use only the pack as ground truth. Every finding below was checked against the repository files before
 any change was made. A finding was applied only if the source files confirm it.
 
-This file records both reviews: Claude (Sonnet 5.5) with the full pack, and ChatGPT (free plan) with a reduced pack
+This file records both reviews: Claude with the full pack, and ChatGPT with a reduced pack
 (the final report plus three source files, because the full pack would not send).
 
 ## Applied (confirmed against the sources)
@@ -13,7 +13,7 @@ This file records both reviews: Claude (Sonnet 5.5) with the full pack, and Chat
 | Finding | Source check | Change made |
 |---|---|---|
 | The report said the Python detector raised no alerts on the baseline | `4-detection-logic.md` section 4: `detect.py` on the baseline is "Not recorded yet" | Executive summary and recommendation 2 reworded; baseline status stated in 3.5 |
-| `1,018 resets` was recorded as "omitted by the model" | It appears in the raw output of `task2-mitre.md`; no source supports it | Claim 11 is now Wrong; batch 1 is 25 / 5 / 4; all runs 131 / 23 / 8 |
+| `1,018 resets` was recorded as "omitted by the model" | It appears in the raw output of `task2-mitre.md`; no source supports it | Claim 11 is now Wrong; batch 1 was 25 / 5 / 4; all runs 131 / 23 / 8 (later changed again, see claim 28 below) |
 | Port 990 and port 80 are not in the sources but were rated Correct | Notes in claims 37 and 149 say so | Claim 149 changed to Partly; "no port was made up" reworded |
 | 96.7 s was shown as if it covered both SMTP sessions | `iocs.csv`: session 1 took 3.4 s, session 2 took 96.7 s | Section 3.4 corrected |
 | DGA and web shell "not observed" lost their scope | `2-c2-exfiltration-analysis.md`: checked in the Pikabot capture only | Scope added in 3.2 |
@@ -50,14 +50,14 @@ Findings checked and not applied:
 | MITRE mapping has no rationale, no confidence rubric, no evidence index | Reasonable suggestions, not done; listed as a possible follow-up |
 | Per-section evidence references, rule coverage matrix, prioritised recommendations | Possible follow-up; not done |
 
-## Open items: final decisions (closed on 2026-11-28)
+## Remaining review points: decisions and documented limitations
 
-Every item that was open is now either applied or closed with a stated reason. Nothing outside the `Week4/` folder was changed.
+Each remaining point is either applied or recorded as a documented limitation with its reason. Nothing outside the `Week4/` folder was changed.
 
 | Finding | Decision |
 |---|---|
-| Baseline size: 871 packets (Week 3) versus 279,111 packets (Week 2 addendum) | Closed as a documented note. The two figures come from Week 2 and Week 3 files, which this change does not edit. Section 7 of the report states they are not reconciled. Fix at the source in a later change to those weeks. |
-| Claim 28 (`SID 3000006 only catches FIN+SYN+PSH+URG`) Partly or Wrong | Kept as Partly. The rule matches any SYN+FIN packet (`flags:SF+`), so the word "only" is wrong, but the advice to cover more probe types is right. Totals stay 131 / 23 / 8. |
+| Baseline size: 871 packets (Week 3) versus 279,111 packets (Week 2 addendum) | Baseline size is not reconciled. Week 3 records 7 PCAPs with 871 packets; the Week 2 addendum quotes a Week 1 baseline of 279,111 packets over 33 min 51 s. The sources do not say which capture each figure describes. This is a documented limitation: the figures sit in Week 2 and Week 3 files, which are outside this folder and unchanged. Wording is identical in the README (section 7) and the report (section 7). |
+| Claim 28 (`SID 3000006 only catches FIN+SYN+PSH+URG`) Partly or Wrong | Changed to Wrong. `lab-rules.rules` uses `flags:SF+`, which matches any SYN+FIN packet, so "only" misstates the rule. Batch 1 is now 25 / 4 / 5 and all twelve runs are 131 / 22 / 9 (README, report and validation table updated together). |
 | IOC values not defanged in the report | Kept on purpose, stated in section 4 so values copy cleanly. The CSV and Week 3 tables are defanged. |
 | FTP exfiltration technique: T1048.003 versus T1041 | Kept T1048.003 (Exfiltration Over Alternative Protocol, unencrypted non-C2). No C2 channel was shown for AgentTesla, so T1041 (over the C2 channel) is not supported. This rests on ATT&CK knowledge, not on a repository source; it is the analyst's mapping. |
 | Suricata `threshold` cannot count distinct ports | Recommendation 4 already offers two options (count distinct ports, or add a port condition). Not tested; Week 3 rules are not edited here. |
@@ -66,7 +66,7 @@ Every item that was open is now either applied or closed with a stated reason. N
 | Per-rule true and false positive table | Added as section 3.6 of the report (rule coverage matrix) using only recorded results. |
 | Hold-out test | Not possible without new captures. Stays a stated limitation in section 7. |
 | Evidence index, MITRE rationale, prioritised recommendations | The report keeps its per-finding source references. A priority order was not added because ranking is a judgement the sources do not support. MITRE rows are the analyst's mapping and are labelled as such in this note. |
-| First four runs: temperature, context and seed not recorded | Cannot be recovered. Stated in the README and report section 8. |
+| First four runs: temperature, context and seed not recorded | Documented limitation: cannot be recovered. Stated in the README and report section 8. |
 
 ## Status
 

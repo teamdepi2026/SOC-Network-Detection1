@@ -10,7 +10,7 @@ decide anything on its own.
 Twelve runs were completed on 2026-11-28. The first four (IOC extraction, MITRE mapping, executive
 summary, recommendations) were run by hand; a second batch of eight (per-sample summary, alert triage,
 IOC re-run, IOC note, C2 assessment, exfiltration assessment, limitations check, rule explanation) ran
-from a script with fixed settings. 162 claims were checked: 131 correct, 23 partly correct, 8 wrong, with no IP, domain or hash invented. The full check is in `validation/validation-table.md`.
+from a script with fixed settings. 162 claims were checked: 131 correct, 22 partly correct, 9 wrong, with no IP, domain or hash invented. The full check is in `validation/validation-table.md`.
 
 ## 2. Inputs
 
@@ -29,7 +29,7 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
 ## 3. Tools and Environment
 
 - Ollama running locally, model `qwen3.5:9b`. The exact tag and version were not recorded with
-  `ollama list` / `ollama --version` before the runs; record them on the next run.
+  `ollama list` / `ollama --version` before the runs; they are a known gap and the model tag cannot be recovered for those runs.
 - Host: Windows laptop, 32 GB RAM, PowerShell.
 - Prompts and outputs are stored as plain markdown so each run can be reproduced.
 - Settings used: not recorded for the first four runs (temperature, context size, seed). They were
@@ -51,8 +51,9 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
 - `prompts/prompt-library.md`: each prompt, its input and its output, with run status.
 - `ai-outputs/`: raw model outputs, one file per run, model text unchanged (a title and a short header were added) (`task1`-`task4` and `P1`-`P11`).
 - `validation/validation-table.md`: claim-by-claim check of the model output.
-- `validation/external-review-notes.md`: independent AI review of the report, with what was applied and what is still open.
+- `validation/external-review-notes.md`: independent AI review of the report, with what was applied and the decision on each remaining point.
 - `reports/final-report.md`: final SOC report.
+- `root-README-row.md`: the row for Week 4 in the main repository README table (kept here so no other week's files are edited).
 - `logs/run-notes.md`: model, prompts, date and what happened on each run.
 - `logs/run-log-batch2.csv`: settings and run time in seconds for each batch 2 run.
 
@@ -76,7 +77,7 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
 - AgentTesla: FTP `STOR` to 93.89.225.40, `226 Transfer complete`, 883 bytes, clear text.
 - VIP Recovery: SMTP `DATA` twice to 208.91.198.143:587, sessions of 1,562 B and 100,267 B, no
   STARTTLS.
-- Suricata six-rule replay: 0 alerts on the 7 baseline PCAPs (871 packets).
+- Suricata six-rule replay: 0 alerts on the 7 baseline PCAPs (871 packets). Baseline size is not reconciled. Week 3 records 7 PCAPs with 871 packets; the Week 2 addendum quotes a Week 1 baseline of 279,111 packets over 33 min 51 s. The sources do not say which capture each figure describes. This is a documented limitation: the figures sit in Week 2 and Week 3 files, which are outside this folder and unchanged.
 - Week 1 baseline: normal uploads reach 3.48 MB, so upload volume alone is a poor indicator.
 
 ## 8. Safety Notes and Limitations
