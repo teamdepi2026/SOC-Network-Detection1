@@ -83,6 +83,21 @@ The table lists the six custom Suricata rules only. The Python detector (`detect
 Upload volume is a poor indicator: both exfiltration cases are far below the 3.48 MB normal upload
 seen in the Week 1 baseline.
 
+### 3.6 Rule coverage matrix
+
+What each custom Suricata rule covers, what it misses, and what was measured. Values are from `Week3/reports/4-detection-logic.md` sections 3 and 4 and `Week3/detection/lab-rules.rules`. "Measured" means replay on the original capture only; there is no hold-out test, so true and false positive rates are not claimed.
+
+| SID | Behaviour covered | Measured result | Known false positive | Known gap |
+|---|---|---|---|---|
+| 3000001 | 100 SYNs from one source in 10 s (scan) | 1 alert on `nmap-scan.pcapng`; 0 on baseline | A busy client with many connections can trigger it | Counts SYNs, not distinct ports; a slow scan under the threshold is missed |
+| 3000002 | Outbound FTP `STOR` to an external server | 1 alert on AgentTesla | None measured | Clear-text FTP only |
+| 3000003 | Outbound SMTP `DATA` on port 25 or 587 | 4 alerts on VIP Recovery (2 sessions) | None measured | Port 465 (TLS) not seen |
+| 3000004 | Pikabot polling JA3 | 126 alerts on Pikabot | 1 alert to `20.189.173.18` (same client JA3, different server) | JA3 changes with client updates |
+| 3000005 | Same JA3 to `207.246.99.159` only | 125 alerts, 0 false positives | None measured | IOC rule: one known IP, misses new infrastructure |
+| 3000006 | SYN+FIN illegal flags (`flags:SF+`) | 1 alert for the 20 probes (limit 1 per source per 60 s, by design) | None measured | Catches this Nmap `-O` style probe, not other fingerprinting tools |
+
+All six rules gave 0 alerts on the 7 baseline captures (871 packets), which is weak evidence about false positives.
+
 ## 4. IOC Table
 
 All values below were checked against `DEPI-Week2-final/Week2/reports/iocs.csv` on 2026-11-28.
@@ -211,13 +226,13 @@ The comparison below should be read with that distinction in mind.
 |---|---|---|
 | Evidence access | Direct access to packets, Zeek logs and Suricata alerts | Text reports only; cannot see packets and cannot verify claims independently |
 | Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 131 of 162 claims correct, 23 partly correct, 8 wrong; slips in flags, dates and counts |
-| Fabrication risk | Low; every value traces to a log or capture | No IP, domain, hash or port was invented in these runs, but the risk is inherent to a 9B model and was not eliminated |
+| Fabrication risk | Low; values were traced to logs, captures or reports, with the exceptions listed in section 7 (one unsupported figure, "1,018 resets", and screenshot-derived details) | No IP, domain, hash or port was invented in these runs, but the risk is inherent to a 9B model and was not eliminated |
 | Coverage and completeness | Complete IOC list of 41 rows; DGA and web shell absence recorded | Partial in the first run: 8 of the 41 IOC rows (a re-run asking for every row returned all 41); the Pikabot C2 finding is missing from its executive summary; the "not observed" rows were dropped |
 | Handling of structured data | Accurate but labour-intensive | Strong: copied table values, defanging and hashes faithfully |
 | Contextual judgement | Applied caution on attribution (suspected C2, Cobalt Strike not confirmed) and on blocking shared infrastructure | Preserved the "suspected" wording, but over-generalised "lab simulation" and used stronger blocking language than the evidence supports |
 | Detection engineering | Produced six Suricata rules and a Python detector, tested by replay | Could point out rule limits (for example that SID 3000001 counts SYNs, not ports) but produced and tested no rules |
 | Speed of drafting | Slower; every summary written by the analyst | Faster first drafts of summaries, tables and recommendations. The eight batch 2 runs took 22 to 422 s each (1,922 s in total); manual time was not recorded, so no ratio is claimed |
-| Reproducibility | High; tools, versions and files are recorded | Mixed; the first four runs did not record temperature, context size, seed or exact model tag. Batch 2 recorded temperature 0, seed 42, context 16384 |
+| Reproducibility | Good for the documented commands, tool versions and files; screenshot-derived details still need a PCAP re-check | Mixed; the first four runs did not record temperature, context size, seed or exact model tag. Batch 2 recorded temperature 0, seed 42, context 16384 |
 | Auditability | Evidence chain from capture to conclusion | Requires a separate validation table to establish trust in each statement |
 | Data confidentiality | Local analysis | Local model; no finding data was sent to an online service |
 
