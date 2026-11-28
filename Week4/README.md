@@ -7,9 +7,11 @@ and to draft investigation notes and IOC write-ups. Every model output is checke
 Week 2 and Week 3 reports, `iocs.csv` and the Zeek/Suricata logs. The model is a helper. It does not
 decide anything on its own.
 
-Four runs were completed on 2026-11-28 (IOC extraction, MITRE mapping, executive summary,
-recommendations). 34 claims were checked: 26 correct, 5 partly correct, 3 wrong, 0 invented. The full
-check is in `validation/validation-table.md`.
+Twelve runs were completed on 2026-11-28. The first four (IOC extraction, MITRE mapping, executive
+summary, recommendations) were run by hand; a second batch of eight (per-sample summary, alert triage,
+IOC re-run, IOC note, C2 assessment, exfiltration assessment, limitations check, rule explanation) ran
+from a script with fixed settings. 162 claims were checked: 133 correct, 22 partly correct, 7 wrong,
+0 invented. The full check is in `validation/validation-table.md`.
 
 ## 2. Inputs
 
@@ -31,8 +33,9 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
   `ollama list` / `ollama --version` before the runs; record them on the next run.
 - Host: Windows laptop, 32 GB RAM, PowerShell.
 - Prompts and outputs are stored as plain markdown so each run can be reproduced.
-- Settings used: not recorded (temperature, context size, seed). The runs were driven by hand, so
-  these are unknown and a rerun is not guaranteed to be identical. This is a reproducibility gap and
+- Settings used: not recorded for the first four runs (temperature, context size, seed). They were
+  driven by hand, so a rerun is not guaranteed to be identical. The batch 2 runs used temperature 0,
+  seed 42, context 16384 (`logs/run-log-batch2.csv`). This is a reproducibility gap and
   is stated in the final report's limitations.
 
 ## 4. Method
@@ -47,10 +50,11 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
 ## 5. Repository Structure
 
 - `prompts/prompt-library.md`: each prompt, its input and its output, with run status.
-- `ai-outputs/`: raw model outputs, one file per run, unedited.
+- `ai-outputs/`: raw model outputs, one file per run, unedited (`task1`-`task4` and `P1`-`P11`).
 - `validation/validation-table.md`: claim-by-claim check of the model output.
 - `reports/final-report.md`: final SOC report.
 - `logs/run-notes.md`: model, prompts, date and what happened on each run.
+- `logs/run-log-batch2.csv`: settings and run time in seconds for each batch 2 run.
 
 ## 6. Deliverables
 
@@ -80,7 +84,7 @@ Samples covered: AgentTesla (FTP exfiltration), VIP Recovery (SMTP exfiltration)
 - PCAPs were analyzed offline. No malware was executed.
 - The model runs locally. No finding data is sent to an online service.
 - Credentials found in the PCAPs stay redacted in everything the model sees.
-- A 9B local model can invent IPs, domains, hashes and numbers. In these four runs it invented none,
+- A 9B local model can invent IPs, domains, hashes and numbers. In all twelve runs it invented none,
   but it did mistype a command line, mis-date a VirusTotal check and over-generalise a "lab
   simulation" label to real malware captures. Nothing from it is used before manual validation.
 - The model cannot see packets. It only restates what the reports say.
