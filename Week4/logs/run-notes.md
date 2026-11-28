@@ -29,7 +29,7 @@ file and copied here unchanged.
   Two recommendations were sharper than the sources: "block immediately" for a shared mail host, and
   "they do not match a specific JA3 hash" for destinations that did match one.
 
-Totals: 34 claims, 25 correct, 5 partly correct, 4 wrong, 0 invented. (An earlier version of this note said 26/5/3; the "1,018 resets" figure in the MITRE output is a wrong claim, not an omission.) Details in
+Totals: 34 claims, 25 correct, 4 partly correct, 5 wrong, 0 invented. (An earlier version of this note said 26/5/3; the "1,018 resets" figure in the MITRE output is a wrong claim, not an omission.) Details in
 `../validation/validation-table.md`.
 
 ## Operational note
