@@ -1,1 +1,5 @@
+# Week 4 - Task 3: Executive Summary (Prompt P2)
+
+_Raw model output, saved unedited. Run on 2026-11-28 with prompt P2 from `../prompts/prompt-library.md`; the claim-by-claim check is in `../validation/validation-table.md`._
+
 Week 3 found a controlled lab scan simulating network reconnaissance, including OS fingerprinting probes detected by custom Suricata rules. Week 2 analysis confirmed high-confidence data exfiltration via FTP and SMTP protocols from AgentTesla and VIP Recovery malware samples. The primary recommendation is to block the specific external IPs and domains listed in the IOC list while investigating hosts that communicated with them. Do not treat any findings as a confirmed breach because the active traffic represents lab simulations rather than verified intrusions. Verify the reputation of delivery hosts like `tsdandassociates[.]co[.]sz` before blocking, as they may be compromised legitimate sites. Use custom Suricata rules and context-aware detection to find malicious activity beyond simple volume thresholds.
