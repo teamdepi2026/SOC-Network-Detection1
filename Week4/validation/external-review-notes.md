@@ -5,8 +5,8 @@ model outputs and the source material (Week 2 and Week 3 reports, `iocs.csv`, ru
 told to use only the pack as ground truth. Every finding below was checked against the repository files before
 any change was made. A finding was applied only if the source files confirm it.
 
-This file records the review by Claude (Sonnet 5.5). The ChatGPT review is recorded separately when it is
-available (see the status line at the end).
+This file records both reviews: Claude (Sonnet 5.5) with the full pack, and ChatGPT (free plan) with a reduced pack
+(the final report plus three source files, because the full pack would not send).
 
 ## Applied (confirmed against the sources)
 
@@ -26,6 +26,30 @@ available (see the status line at the end).
 | Jargon without explanation | n/a | Glossary added to the final report |
 | Recommendation 5 did not ask to verify the FTP host | `iocs.csv` notes ask for verification of owners | Verification step added |
 
+## ChatGPT review (reduced pack)
+
+ChatGPT saw only the final report and three sources (C2 analysis, detection logic, rules). Most of its 27 "unsupported"
+findings therefore mean "not in the reduced pack" (Nmap details, IOC rows, validation counts, versions) and are not
+errors; those values are checked against the repository files elsewhere in this review. Findings that held up:
+
+| Finding | Source check | Change made |
+|---|---|---|
+| "wpad" alone omits the queried name | `2-c2-exfiltration-analysis.md`: `wpad.sneakytree.farm`, answered by the internal DNS server | Full name added in 3.2 |
+| Web shell check omits the request composition | Same file: 3 requests to `41.185.8.61` and 24 SSDP `M-SEARCH` | Added in 3.2 |
+| Screenshot-derived details lose their caveat | Same file marks them "(from screenshot)" | Caveat added to the report header |
+| Headings call the transfers "exfiltration" without a qualifier | Contents were not reviewed | Headings 3.3 and 3.4 now say "content not reviewed" |
+| "Abuse-report case first" is unclear jargon | n/a | Reworded in recommendation 5 |
+| "Will not generalise" is too absolute | Source says tuning is needed | Reworded in section 7 |
+
+Findings checked and not applied:
+
+| Finding | Reason |
+|---|---|
+| IP `154.211.12.126` and port 2967 are not linked in the sources | Wrong: `iocs.csv` row for that IP lists port 2967 |
+| The 2.15 MB responses are not supported | They are in `protocol-analysis.md` 3.4 (not in the reduced pack) |
+| MITRE mapping has no rationale, no confidence rubric, no evidence index | Reasonable suggestions, not done; listed as a possible follow-up |
+| Per-section evidence references, rule coverage matrix, prioritised recommendations | Possible follow-up; not done |
+
 ## Open (not applied; needs a decision or a source check)
 
 | Finding | Reason it is open |
@@ -42,4 +66,4 @@ available (see the status line at the end).
 ## Status
 
 - Claude review: received and checked on 2026-11-28.
-- ChatGPT review: pending (the free plan did not accept the full pack in one message).
+- ChatGPT review: received on a reduced pack and checked on 2026-11-28 (section above).
