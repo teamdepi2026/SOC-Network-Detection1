@@ -50,18 +50,23 @@ Findings checked and not applied:
 | MITRE mapping has no rationale, no confidence rubric, no evidence index | Reasonable suggestions, not done; listed as a possible follow-up |
 | Per-section evidence references, rule coverage matrix, prioritised recommendations | Possible follow-up; not done |
 
-## Open (not applied; needs a decision or a source check)
+## Open items: final decisions (closed on 2026-11-28)
 
-| Finding | Reason it is open |
+Every item that was open is now either applied or closed with a stated reason. Nothing outside the `Week4/` folder was changed.
+
+| Finding | Decision |
 |---|---|
-| Baseline size: 871 packets (Week 3) versus 279,111 packets (Week 2 addendum) | The sources do not say which capture each figure describes; noted in section 7 as not reconciled |
-| Claim 28 (`SID 3000006 only catches FIN+SYN+PSH+URG`) may be Wrong rather than Partly | Judgement call; it stays Partly because the advice itself is sound |
-| IOC values are not defanged in the report | Deliberate, stated in section 4 so values copy cleanly; the CSV is defanged |
-| Technique choice for FTP exfiltration (T1048.003 versus T1041) | Outside knowledge only; not in the pack sources |
-| Suricata `threshold` cannot count distinct ports | Outside knowledge only; recommendation 4 keeps its wording |
-| Wireshark and Zeek versions, source port 38152 | Not in the pack; they come from the Week 2 and Week 3 README files and are left as they are |
-| Redaction audit across the repository | Not started |
-| Per-rule true and false positive table, hold-out test | Not done; listed as a limitation |
+| Baseline size: 871 packets (Week 3) versus 279,111 packets (Week 2 addendum) | Closed as a documented note. The two figures come from Week 2 and Week 3 files, which this change does not edit. Section 7 of the report states they are not reconciled. Fix at the source in a later change to those weeks. |
+| Claim 28 (`SID 3000006 only catches FIN+SYN+PSH+URG`) Partly or Wrong | Kept as Partly. The rule matches any SYN+FIN packet (`flags:SF+`), so the word "only" is wrong, but the advice to cover more probe types is right. Totals stay 131 / 23 / 8. |
+| IOC values not defanged in the report | Kept on purpose, stated in section 4 so values copy cleanly. The CSV and Week 3 tables are defanged. |
+| FTP exfiltration technique: T1048.003 versus T1041 | Kept T1048.003 (Exfiltration Over Alternative Protocol, unencrypted non-C2). No C2 channel was shown for AgentTesla, so T1041 (over the C2 channel) is not supported. This rests on ATT&CK knowledge, not on a repository source; it is the analyst's mapping. |
+| Suricata `threshold` cannot count distinct ports | Recommendation 4 already offers two options (count distinct ports, or add a port condition). Not tested; Week 3 rules are not edited here. |
+| Wireshark and Zeek versions, source port 38152 | Left as is. They come from the Week 2 and Week 3 README files and reports, which this change does not edit. |
+| Redaction audit | Done for `Week4/`: no e-mail addresses, passwords, tokens or personal paths in the report, validation table, README, prompts or logs. The user part of the AgentTesla file name is masked in the report. Other weeks were not audited. |
+| Per-rule true and false positive table | Added as section 3.6 of the report (rule coverage matrix) using only recorded results. |
+| Hold-out test | Not possible without new captures. Stays a stated limitation in section 7. |
+| Evidence index, MITRE rationale, prioritised recommendations | The report keeps its per-finding source references. A priority order was not added because ranking is a judgement the sources do not support. MITRE rows are the analyst's mapping and are labelled as such in this note. |
+| First four runs: temperature, context and seed not recorded | Cannot be recovered. Stated in the README and report section 8. |
 
 ## Status
 
