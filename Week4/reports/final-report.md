@@ -1,0 +1,206 @@
+# Network Traffic Analysis & C2/Exfiltration Detection – Final SOC Report (Week 4)
+
+Author: Khaled Fetooh | Team: DEPI | Date: 2026-11-28
+Status: final. Every number below comes from the Week 2 and Week 3 files in this repository and was
+checked on 2026-11-28. AI-written text was only used after it passed `validation/validation-table.md`.
+
+## 1. Executive Summary
+
+Four captures were analysed: three public malware traffic samples and one lab Nmap scan. AgentTesla
+stole data over clear-text FTP and VIP Recovery over clear-text SMTP; both were rated high
+confidence. TA577 / Pikabot downloaded a VirusTotal-flagged ZIP and then polled one server 126 times
+in 277 seconds over TLS; that is assessed as suspected command and control at medium confidence, not
+confirmed Cobalt Strike. The Nmap scan is a controlled lab simulation, not an intrusion. Six Suricata
+rules and a Python detector catch these behaviours and raised no alerts on the seven baseline
+captures. All findings come from metadata: payloads were not decrypted or opened, so nothing here is
+evidence of a confirmed breach.
+
+## 2. Scope and Method
+
+- Samples: AgentTesla (2025-01-31), VIP Recovery (2025-01-31), TA577 / Pikabot (2023-12-18) and a lab
+  Nmap capture (2,630 packets).
+- Tools: Wireshark 4.6.7, Zeek 9.0.1, Suricata 8.0.7 (Week 2) and 8.0.8 (Week 3) with Emerging
+  Threats Open rules (updated 2026-11-06), Python 3, Ollama running `qwen3.5:9b` locally.
+- All analysis was offline in an isolated environment. No malware was executed.
+- AI use: the model summarised text reports only; it never saw a PCAP. Each output was checked by
+  hand against the source files before anything was reused (section 8).
+
+## 3. Findings
+
+### 3.1 Nmap scan (lab simulation)
+
+- 1,069 SYN-without-ACK packets from 192.168.111.1 to 192.168.111.132, out of 2,630 packets in the
+  capture (40.6%), all from source port 38152, Win=1024, MSS=1460.
+- 20 OS-fingerprinting probes with FIN+SYN+PSH+URG set (an invalid flag combination), all to port 22,
+  from 5 source ports with 1 original and 3 retransmissions each.
+- Open ports 22 and 80; HTTP probes `GET /nmaplowercheck?`, `/HNAP1`, `/evox/about`, `POST /sdk`.
+- Detected by SID 3000001 (1 alert) and SID 3000006 (1 alert) on replay.
+
+### 3.2 TA577 / Pikabot: delivery and suspected C2
+
+- Victim 10.0.0.101 downloaded `TD.zip` (85,834 bytes) from 41.185.8.61
+  (`tsdandassociates.co.sz`), SHA256 `83e9f14a2895c3418f1147e712f86d3e22ad7457932914d704ab2238dc4f6d9a`,
+  at 2023-12-18 17:33:58 UTC. VirusTotal flags it with 33/63 vendors and a pikabot family label
+  (checked 2026-11-23). This shows delivery, not execution.
+- 126 short TLS connections to 207.246.99.159:443 in 277 s starting 18:58:07 UTC, about 84 minutes
+  after the download. 125 carry SNI `masterunis.net`; the first has none. Mean interval 2.21 s,
+  median 2.12 s, coefficient of variation 0.61: high-frequency polling with jitter, not a fixed
+  beacon.
+- 21 external hosts on non-standard ports (for example 5243, 2967, 13724, 1194) with no SNI and
+  self-signed certificates with random-looking common names. They account for 51 of the 52
+  Dridex-rule JA3 alerts; Spamhaus DROP-listed 154.211.12.126 is among them.
+- DGA not observed: 10 NXDOMAIN replies, all `wpad`. Web shell not observed: 27 HTTP requests, none
+  to `.php` or `.aspx`; the victim is a client, not a server.
+- Assessment: suspected C2, medium confidence. Cobalt Strike was not confirmed.
+
+### 3.3 AgentTesla: FTP exfiltration
+
+- Victim 10.1.31.101 sent FTP `STOR` to 93.89.225.40:21 at 20:24:29 UTC and the server answered
+  `226 Transfer complete` 0.34 s later. The data connection on port 56246 carried 883 bytes.
+- File name pattern `PW_<user>-DESKTOP-WE9H2FM_2025_01_31_20_24_25.html`; the user part is masked and
+  the content was not reviewed. FTP is clear text.
+- Detected by SID 3000002 (1 alert).
+
+### 3.4 VIP Recovery: SMTP exfiltration
+
+- Victim 10.1.31.101 sent SMTP `DATA` twice to 208.91.198.143:587 (`us2.smtp.mailhostbox.com`).
+  Sessions of 1,562 B and 100,267 B (96.7 s). Both were answered `250 2.0.0 Ok: queued`.
+- No STARTTLS, so the transfer was unencrypted. Queue acceptance is not proof of delivery.
+- The same host name `DESKTOP-WE9H2FM` appears in both 2025-01-31 captures, so they appear to come
+  from the same victim environment.
+- Detected by SID 3000003 (4 alerts over 2 sessions).
+
+### 3.5 Detection results
+
+| Capture | Rule alerts |
+|---|---|
+| nmap-scan.pcapng | SID 3000001 x1, SID 3000006 x1 |
+| Pikabot | SID 3000004 x126 (125 to the C2, 1 false positive to 20.189.173.18), SID 3000005 x125 |
+| AgentTesla | SID 3000002 x1 |
+| VIP Recovery | SID 3000003 x4 |
+| 7 Week 1 baseline PCAPs (871 packets) | 0 |
+
+Upload volume is a poor indicator: both exfiltration cases are far below the 3.48 MB normal upload
+seen in the Week 1 baseline.
+
+## 4. IOC Table
+
+All values below were checked against `DEPI-Week2-final/Week2/reports/iocs.csv` on 2026-11-28.
+Values are defanged. The CSV holds the full list of 30 rows with evidence, first-seen times and MITRE
+technique for each.
+
+| Type | Value | Sample | Confidence |
+|---|---|---|---|
+| IP | 93[.]89[.]225[.]40 | AgentTesla | high |
+| Domain | ftp[.]gizemetiket[.]com[.]tr | AgentTesla | high |
+| IP | 208[.]91[.]198[.]143 | VIP Recovery | high |
+| Domain | us2[.]smtp[.]mailhostbox[.]com | VIP Recovery | high |
+| IP | 41[.]185[.]8[.]61 | Pikabot | high |
+| Domain | tsdandassociates[.]co[.]sz | Pikabot | high |
+| File | TD.zip | Pikabot | high |
+| SHA256 | 83e9f14a2895c3418f1147e712f86d3e22ad7457932914d704ab2238dc4f6d9a | Pikabot | high |
+| IP | 207[.]246[.]99[.]159 | Pikabot | medium |
+| Domain | masterunis[.]net | Pikabot | medium |
+| JA3 | 37f463bf4616ecd445d4a1937da06e19 | Pikabot | low |
+| JA3 | 51c64c77e60f3980eea90869b68c58a8 | Pikabot | low |
+| IP | 149[.]28[.]100[.]66 (port 5243) | Pikabot | medium |
+| IP | 154[.]211[.]12[.]126 (port 2967, Spamhaus listed) | Pikabot | medium |
+| Domain | shakyastatuestrade[.]com | Pikabot | low |
+| IP | 143[.]95[.]249[.]177 | Pikabot | low |
+
+## 5. MITRE ATT&CK Mapping
+
+| Tactic | Technique | Evidence | Confidence |
+|---|---|---|---|
+| Reconnaissance | T1595 Active Scanning | 1,069 SYNs from one host to one target, lab Nmap `-sS -sV -O` style scan | High (simulation) |
+| Reconnaissance | T1592 Gather Victim Host Information | 20 FIN+SYN+PSH+URG OS probes to port 22 | Medium |
+| Discovery | T1046 Network Service Discovery | ports 22 and 80, four HTTP probes | High (simulation) |
+| Command and Control | T1105 Ingress Tool Transfer | `TD.zip` download from 41[.]185[.]8[.]61 | High |
+| Command and Control | T1071.001 Web Protocols | 126 TLS connections to `masterunis[.]net` | Medium (suspected) |
+| Command and Control | T1571 Non-Standard Port | 21 hosts on ports such as 5243, 2967, 13724, 1194 | Medium |
+| Command and Control | T1573 Encrypted Channel | self-signed certificates, no SNI | Low-Medium |
+| Exfiltration | T1048.003 Over Unencrypted Non-C2 Protocol | FTP `STOR` (883 B); SMTP `DATA` (1,562 B and 100,267 B) | High |
+
+Not observed: T1568.002 DGA, T1505.003 Web Shell.
+Not mapped because the evidence does not support it: execution of `TD.zip`, credential theft,
+Cobalt Strike.
+
+## 6. Recommendations
+
+1. Alert on clear-text FTP uploads and on SMTP submission without STARTTLS from workstations to
+   external servers (SID 3000002, SID 3000003, `detect.py` E1 and E2). Both exfiltration cases in
+   this project would be caught by protocol and context alone (3.3, 3.4).
+2. Alert on high-frequency TLS polling to one external IP:port (`detect.py` B1) and on TLS to
+   non-standard ports without SNI (B3). This is what separates the Pikabot traffic from the baseline
+   (3.2).
+3. Enable JA3 in Suricata but always pair the hash with a destination (SID 3000005, not 3000004). JA3
+   alone produced 1 false positive in 126 alerts (3.5).
+4. Change SID 3000001 to count distinct destination ports instead of total SYNs, or keep the count and
+   add a port condition. Extend flag-combination coverage beyond SYN+FIN, since SID 3000006 matches
+   only that one illegal combination (3.1, section 7).
+5. Before blocking, verify reputation. `tsdandassociates[.]co[.]sz` may be a compromised legitimate
+   site, and 208[.]91[.]198[.]143 is a commercial mail host, so a blanket IP block can cut legitimate
+   mail from that provider. Blocking the FTP server IP, the file hash and the FTP domain is
+   lower-risk; the mail host is an abuse-report case first (3.2, 3.4).
+6. Do not use upload size as a detection signal. The exfiltration volumes are far below normal
+   baseline uploads, so a volume rule would miss both cases and flag normal traffic (3.5).
+7. Re-tune every threshold on a real network before production use, and keep manual validation of LLM
+   output as a required step (section 8).
+
+## 7. Limitations
+
+- Three public malware PCAPs and one lab capture. Nothing here is a live network, and rules tuned on
+  three samples are fitted to those samples; they will not generalise on their own. This is the main
+  weakness of the week and is stated as such.
+- Metadata only. Encrypted payloads and uploaded files were not inspected, so attribution rests on
+  reputation and traffic shape. Nothing is a confirmed breach.
+- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. Zero
+  alerts there is weak evidence about false positives.
+- Rules 3000004 and 3000005 are IOC based (one JA3, one IP). A new server or a client update evades
+  them.
+- SID 3000001 counts SYNs, not distinct ports, so a busy client can trigger it and a slow scan can
+  evade it. SID 3000006 only matches the illegal SYN+FIN combination.
+- Suricata ran offline on PCAPs, so every alert shows action `allowed`; no blocking was tested.
+- `fast.log` shows 18:18 and Wireshark shows 23:18 for the same scan event. The difference is the
+  display timezone, not a second event.
+- The saved logs in `Week3/logs/suricata/` came from the earlier four-rule run. The six-rule replay
+  results quoted here are the ones recorded in the Week 3 reports; the saved logs still need a
+  refresh.
+- The Week 3 MITRE table lists "1,018 resets" for the scan. No filter, log or report in the
+  repository supports that number, so it is not used in this report.
+- The model cannot see packets. It restates text, so its output is only as good as the report it was
+  given, and it can still corrupt that (section 8).
+
+## 8. AI-Assisted Triage and Validation
+
+- Model: `qwen3.5:9b` via Ollama, running locally on the Windows laptop. Temperature, context size and
+  seed were not recorded for these runs; they were driven by hand from PowerShell, so those settings
+  are unknown. That is a reproducibility gap: a rerun cannot be guaranteed identical.
+- Prompts: `prompts/prompt-library.md`. The four outputs used here are P4 (IOC extraction), P8 (MITRE
+  mapping), P2 (executive summary) and P9 (recommendations). Raw outputs: `ai-outputs/`, unedited.
+- Validation: `validation/validation-table.md`, 34 claims checked one by one against the Week 2 and
+  Week 3 files.
+- Result: 26 correct, 5 partly correct, 3 wrong, 0 invented. No IP, domain, hash or port was made up.
+- The three wrong claims:
+  1. `-sS -V -O` instead of `-sS -sV -O` for the Nmap scan.
+  2. "the active traffic represents lab simulations" applied to the three malware captures, which are
+     real public malware traffic analysed offline. Only the Nmap capture is a simulation.
+  3. "the VirusTotal date 2026-11-23 is in the future". It was five days in the past; the model has no
+     clock and reasoned itself into distrusting a valid date.
+- Lessons:
+  - The model copies tables faithfully. All 8 IOC rows came back with the right value, sample and
+    confidence, and it kept defanging and hashes intact.
+  - It still mistypes short technical strings it was given, so command lines and flags must be checked
+    character by character.
+  - It cannot reason about time or "now". Dates must be checked against the calendar.
+  - It over-generalises a qualifier from one sample to a whole dataset ("lab simulation").
+  - It hedges in the wrong direction: it doubts solid evidence (a high-confidence IOC domain) and
+    repeats weak wording ("block immediately") where the source asks for verification first.
+  - Ask for one figure per row and one row per session. The only numeric slip came from a prompt that
+    allowed one number to stand for two sessions.
+
+## Appendix: Source Files
+
+- `DEPI-Week2-final/Week2/reports/` (protocol-analysis, alert-review, behavioral-context, iocs.csv)
+- `DEPI-Week2-final/Week2/README.md` (addendum, reproduction: Zeek 9.0.1, Suricata 8.0.7)
+- `Week3/reports/` (1 to 4), `Week3/detection/` (detect.py, lab-rules.rules), `Week3/README.md`
