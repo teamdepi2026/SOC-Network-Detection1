@@ -86,7 +86,7 @@ seen in the Week 1 baseline.
 ## 4. IOC Table
 
 All values below were checked against `DEPI-Week2-final/Week2/reports/iocs.csv` on 2026-11-28.
-Values are defanged. The CSV holds the full list of 30 rows with evidence, first-seen times and MITRE
+Values are shown in code formatting, not defanged, so they copy cleanly. The CSV holds the full list of 30 rows with evidence, first-seen times and MITRE
 technique for each.
 
 | Type | Value | Sample | Confidence |
@@ -97,12 +97,12 @@ technique for each.
 | Domain | `us2.smtp.mailhostbox.com` | VIP Recovery | high |
 | IP | `41.185.8.61` | Pikabot | high |
 | Domain | `tsdandassociates.co.sz` | Pikabot | high |
-| File | TD.zip | Pikabot | high |
-| SHA256 | 83e9f14a2895c3418f1147e712f86d3e22ad7457932914d704ab2238dc4f6d9a | Pikabot | high |
+| File | `TD.zip` | Pikabot | high |
+| SHA256 | `83e9f14a2895c3418f1147e712f86d3e22ad7457932914d704ab2238dc4f6d9a` | Pikabot | high |
 | IP | `207.246.99.159` | Pikabot | medium |
 | Domain | `masterunis.net` | Pikabot | medium |
-| JA3 | 37f463bf4616ecd445d4a1937da06e19 | Pikabot | low |
-| JA3 | 51c64c77e60f3980eea90869b68c58a8 | Pikabot | low |
+| JA3 | `37f463bf4616ecd445d4a1937da06e19` | Pikabot | low |
+| JA3 | `51c64c77e60f3980eea90869b68c58a8` | Pikabot | low |
 | IP | `149.28.100.66` (port 5243) | Pikabot | medium |
 | IP | `154.211.12.126` (port 2967, Spamhaus listed) | Pikabot | medium |
 | Domain | `shakyastatuestrade.com` | Pikabot | low |
