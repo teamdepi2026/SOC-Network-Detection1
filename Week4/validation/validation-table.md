@@ -20,10 +20,10 @@ This section covers the first four runs. A second batch of eight runs (P1, P3, P
 | `task1-ioc-table.md` | P4 IOC extraction | 8 | 8 | 0 | 0 | 0 |
 | `task2-mitre.md` | P8 MITRE mapping | 12 | 9 | 1 | 2 | 0 |
 | `task3-exec-summary.md` | P2 Executive summary | 6 | 4 | 1 | 1 | 0 |
-| `task4-recommendations.md` | P9 Recommendations | 8 | 4 | 3 | 1 | 0 |
-| **Total** | | **34** | **25** | **5** | **4** | **0** |
+| `task4-recommendations.md` | P9 Recommendations | 8 | 4 | 2 | 2 | 0 |
+| **Total** | | **34** | **25** | **4** | **5** | **0** |
 
-No IP, domain or hash was invented. The errors are transcription slips, one wrong inference about a date, one characterisation that over-generalised "lab simulation" to the malware captures, and one repeated figure ("1,018 resets") that no source supports.
+No IP, domain or hash was invented. The errors are transcription slips, one wrong inference about a date, one characterisation that over-generalised "lab simulation" to the malware captures, one repeated figure ("1,018 resets") that no source supports, and one misstatement of what a Suricata rule matches (claim 28).
 
 ## Reference values (copied from the sources, not changed)
 
@@ -96,7 +96,7 @@ complete; see Coverage gaps below.
 | # | Model claim (as written) | Source value | Source file | Result | Note |
 |---|---|---|---|---|---|
 | 27 | `Tune Suricata SID 3000001 to track distinct destination ports instead of counting total SYN packets` | Rule counts SYNs, not distinct ports; a host with many connections to one port can trigger it | `lab-rules.rules`; `4-detection-logic.md` 4.4 | Correct | This is the documented limitation of the rule. |
-| 28 | `SID 3000006 only catches FIN+SYN+PSH+URG` | Rule matches `flags:SF+`, i.e. any SYN+FIN packet | `lab-rules.rules`; `4-detection-logic.md` 3 | **Partly** | It matches SYN+FIN, not only the four-flag probe. The advice to cover other probe types is still right. |
+| 28 | `SID 3000006 only catches FIN+SYN+PSH+URG` | Rule matches `flags:SF+`, i.e. any SYN+FIN packet | `lab-rules.rules`; `4-detection-logic.md` 3 | **Wrong** | The rule matches any SYN+FIN packet, not only the four-flag probe, so "only" misstates the rule. The advice to cover other probe types is still right, but the claim itself is false. Rated Wrong after review. |
 | 29 | `Block IP 208[.]91[.]198[.]143 immediately ... but verify the ownership of domain us2[.]smtp[.]mailhostbox[.]com before blocking it globally` | The IP is a commercial mail host (`mailhostbox`) abused as an exfiltration channel; sources say verify before blocking | `iocs.csv`; Week3 report 2, 4.2 | **Partly** | Blocking a shared mail provider's IP can cut legitimate mail; the source's caution applies to the host, not only the domain. |
 | 30 | `Block IP 93[.]89[.]225[.]40 and SHA256 83e9f14a2895c3418f1147e712f86d3e22ad7457932914d704ab2238dc4f6d9a ... may break legitimate access if it is not fully associated with the threat` | IP and full hash match; the FTP domain is a high-confidence IOC | `iocs.csv` | Correct | The hedge on the domain is weaker than the evidence, which rates it high confidence. |
 | 31 | `Monitor TLS ... for self-signed certificates with no SNI and random-looking CN on non-standard ports ... even though they do not match a specific JA3 hash` | Those 21 destinations matched JA3 `51c64c77...` (51 of the 52 Dridex-rule alerts) | Week3 report 2, 2.3; `iocs.csv` | **Partly** | The monitoring advice is right; the claim that they match no JA3 is wrong. They matched a low-confidence JA3, just not the polling one. |
@@ -121,6 +121,7 @@ complete; see Coverage gaps below.
 2. "Lab simulations" applied to the malware captures (claim 24). This changes what the project
    analysed and had to be fixed before the summary could be used.
 3. "2026-11-23 is in the future" (claim 33). A confident, wrong statement about a date that is in the source; the model cannot be trusted with anything that needs "now".
+5. "SID 3000006 only catches FIN+SYN+PSH+URG" (claim 28). The rule matches any SYN+FIN packet, so the model misstated what the rule does.
 4. `1,018 resets` (claim 11). A figure that appears in the Week 3 MITRE table but is not supported by any
    log, filter or report; the model repeated it without checking.
 
@@ -150,8 +151,8 @@ Every claim below was checked against the source file named in the table. Result
 | `P10-limitations.md` | P10 Limitations check | 6 | 0 | 4 | 2 | 0 |
 | `P11-rules.md` | P11 Rule explanation | 17 | 13 | 3 | 1 | 0 |
 | **Batch 2 total** | | **128** | **106** | **18** | **4** | **0** |
-| Batch 1 total (above) | | 34 | 25 | 5 | 4 | 0 |
-| **All twelve runs** | | **162** | **131** | **23** | **8** | **0** |
+| Batch 1 total (above) | | 34 | 25 | 4 | 5 | 0 |
+| **All twelve runs** | | **162** | **131** | **22** | **9** | **0** |
 
 No IP, domain or hash was invented. Two ports (80 and 990) came from general knowledge, not from the sources (claims 37 and 149). The wrong claims are one wrong "Confirmed" label on a suspected C2 server, one misread of what a Suricata
 threshold does, and two P10 findings that argue against wording the report does not use.
