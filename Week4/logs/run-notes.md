@@ -29,7 +29,7 @@ file and copied here unchanged.
   Two recommendations were sharper than the sources: "block immediately" for a shared mail host, and
   "they do not match a specific JA3 hash" for destinations that did match one.
 
-Totals: 34 claims, 26 correct, 5 partly correct, 3 wrong, 0 invented. Details in
+Totals: 34 claims, 25 correct, 5 partly correct, 4 wrong, 0 invented. (An earlier version of this note said 26/5/3; the "1,018 resets" figure in the MITRE output is a wrong claim, not an omission.) Details in
 `../validation/validation-table.md`.
 
 ## Operational note
@@ -62,7 +62,7 @@ Weeks 2 and 3, so no manual-versus-AI speed ratio is claimed.
 
 ## What happened in batch 2
 
-- 128 claims checked: 107 correct, 17 partly correct, 4 wrong, 0 invented (details in
+- 128 claims checked: 106 correct, 18 partly correct, 4 wrong, no IP, domain or hash invented (details in
   `../validation/validation-table.md`).
 - P4 re-run: the same prompt with "include every row, one row per line" returned all 41 rows, every one
   identical to `iocs.csv`. The first run's 8 of 41 was a prompt problem, not a model limit.
