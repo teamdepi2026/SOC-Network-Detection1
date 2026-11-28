@@ -86,7 +86,7 @@ seen in the Week 1 baseline.
 ## 4. IOC Table
 
 All values below were checked against `DEPI-Week2-final/Week2/reports/iocs.csv` on 2026-11-28.
-Values are shown in code formatting, not defanged, so they copy cleanly. The CSV holds the full list of 30 rows with evidence, first-seen times and MITRE
+Values are shown in code formatting, not defanged, so they copy cleanly. The CSV holds the full list of 41 rows with evidence, first-seen times and MITRE
 technique for each.
 
 | Type | Value | Sample | Confidence |
@@ -174,13 +174,19 @@ Cobalt Strike.
 ## 8. AI-Assisted Triage and Validation
 
 - Model: `qwen3.5:9b` via Ollama, running locally on the Windows laptop. Temperature, context size and
-  seed were not recorded for these runs; they were driven by hand from PowerShell, so those settings
+  seed were not recorded for the first four runs; they were driven by hand from PowerShell, so those settings
   are unknown. That is a reproducibility gap: a rerun cannot be guaranteed identical.
 - Prompts: `prompts/prompt-library.md`. The four outputs used here are P4 (IOC extraction), P8 (MITRE
   mapping), P2 (executive summary) and P9 (recommendations). Raw outputs: `ai-outputs/`, unedited.
 - Validation: `validation/validation-table.md`, 34 claims checked one by one against the Week 2 and
   Week 3 files.
 - Result: 26 correct, 5 partly correct, 3 wrong, 0 invented. No IP, domain, hash or port was made up.
+- Second batch: eight more prompts (P1, P3, P4 re-run, P5, P6, P7, P10, P11) ran from a script with fixed
+  settings (temperature 0, seed 42, context 16384, 22 to 422 s per run). 128 claims: 107 correct, 17 partly
+  correct, 4 wrong, 0 invented. Across all twelve runs: 162 claims, 133 correct, 22 partly, 7 wrong, 0 invented.
+  The re-run of P4 asking for every row returned all 41 IOC rows, all correct. The wrong claims in batch 2:
+  a suspected C2 server labelled "Confirmed", a misreading of a Suricata `threshold`, and two P10 objections
+  to wording the report does not use. Details in `validation/validation-table.md`.
 - The three wrong claims:
   1. `-sS -V -O` instead of `-sS -sV -O` for the Nmap scan.
   2. "the active traffic represents lab simulations" applied to the three malware captures, which are
@@ -210,12 +216,12 @@ The comparison below should be read with that distinction in mind.
 | Evidence access | Direct access to packets, Zeek logs and Suricata alerts | Text reports only; cannot see packets and cannot verify claims independently |
 | Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 26 of 34 claims correct, 3 wrong, 5 partly correct; slips in flags, dates and counts |
 | Fabrication risk | Low; every value traces to a log or capture | No IP, domain, hash or port was invented in these runs, but the risk is inherent to a 9B model and was not eliminated |
-| Coverage and completeness | Complete IOC list of 30 rows; DGA and web shell absence recorded | Partial: 8 of the 30 IOC rows; the Pikabot C2 finding is missing from its executive summary; the "not observed" rows were dropped |
+| Coverage and completeness | Complete IOC list of 41 rows; DGA and web shell absence recorded | Partial in the first run: 8 of the 41 IOC rows (a re-run asking for every row returned all 41); the Pikabot C2 finding is missing from its executive summary; the "not observed" rows were dropped |
 | Handling of structured data | Accurate but labour-intensive | Strong: copied table values, defanging and hashes faithfully |
 | Contextual judgement | Applied caution on attribution (suspected C2, Cobalt Strike not confirmed) and on blocking shared infrastructure | Preserved the "suspected" wording, but over-generalised "lab simulation" and used stronger blocking language than the evidence supports |
 | Detection engineering | Produced six Suricata rules and a Python detector, tested by replay | Could point out rule limits (for example that SID 3000001 counts SYNs, not ports) but produced and tested no rules |
-| Speed of drafting | Slower; every summary written by the analyst | Faster first drafts of summaries, tables and recommendations (durations were not recorded, so no speed figure is claimed) |
-| Reproducibility | High; tools, versions and files are recorded | Limited; temperature, context size, seed and exact model tag were not recorded, so a rerun may differ |
+| Speed of drafting | Slower; every summary written by the analyst | Faster first drafts of summaries, tables and recommendations. The eight batch 2 runs took 22 to 422 s each (1,922 s in total); manual time was not recorded, so no ratio is claimed |
+| Reproducibility | High; tools, versions and files are recorded | Mixed; the first four runs did not record temperature, context size, seed or exact model tag. Batch 2 recorded temperature 0, seed 42, context 16384 |
 | Auditability | Evidence chain from capture to conclusion | Requires a separate validation table to establish trust in each statement |
 | Data confidentiality | Local analysis | Local model; no finding data was sent to an online service |
 
