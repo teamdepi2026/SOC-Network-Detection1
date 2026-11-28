@@ -1,6 +1,6 @@
 # Network Traffic Analysis & C2/Exfiltration Detection – Final SOC Report (Week 4)
 
-Author: Khaled Fetooh | Team: DEPI | Date: 2026-11-28
+Author: Week 4 team | Team: DEPI | Date: 2026-11-28
 Status: final. Every number below comes from the Week 2 and Week 3 files in this repository and was
 checked against them on 2026-11-28. Suricata counts are the ones recorded in the Week 3 reports; the saved logs still need a refresh (section 7). Some packet-level details in the Week 3 C2 report were read from screenshots and are marked there for a re-check against the PCAP. AI-written text was only used after it passed `validation/validation-table.md`.
 
@@ -166,7 +166,7 @@ Cobalt Strike.
   weakness of the week and is stated as such.
 - Metadata only. Encrypted payloads and uploaded files were not inspected, so attribution rests on
   reputation and traffic shape. Nothing is a confirmed breach.
-- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. The Week 2 addendum quotes a Week 1 baseline of 279,111 packets over 33 min 51 s for IOC checks; the repository does not reconcile the two figures, and this is still to be done. Zero
+- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. Baseline size is not reconciled. Week 3 records 7 PCAPs with 871 packets; the Week 2 addendum quotes a Week 1 baseline of 279,111 packets over 33 min 51 s. The sources do not say which capture each figure describes. This is a documented limitation: the figures sit in Week 2 and Week 3 files, which are outside this folder and unchanged. Zero
   alerts there is weak evidence about false positives.
 - Rules 3000004 and 3000005 are IOC based (one JA3, one IP). A new server or a client update evades
   them.
@@ -192,19 +192,20 @@ Cobalt Strike.
   mapping), P2 (executive summary) and P9 (recommendations). Raw outputs: `ai-outputs/` (model text unchanged; each file has a title and a short header added).
 - Validation: `validation/validation-table.md`, 34 claims checked one by one against the Week 2 and
   Week 3 files.
-- Result: 25 correct, 5 partly correct, 4 wrong, 0 invented. No IP, domain or hash was made up. The first MITRE run did print one figure ("1,018 resets") that the Week 3 table lists but no source supports.
+- Result: 25 correct, 4 partly correct, 5 wrong, 0 invented. No IP, domain or hash was made up. The first MITRE run did print one figure ("1,018 resets") that the Week 3 table lists but no source supports.
 - Second batch: eight more prompts (P1, P3, P4 re-run, P5, P6, P7, P10, P11) ran from a script with fixed
-  settings (temperature 0, seed 42, context 16384, 22 to 422 s per run). 128 claims: 106 correct, 18 partly correct, 4 wrong, with no IP, domain or hash invented (two ports, 80 and 990, came from general knowledge and are not in the sources). Across all twelve runs: 162 claims, 131 correct, 23 partly, 8 wrong.
+  settings (temperature 0, seed 42, context 16384, 22 to 422 s per run). 128 claims: 106 correct, 18 partly correct, 4 wrong, with no IP, domain or hash invented (two ports, 80 and 990, came from general knowledge and are not in the sources). Across all twelve runs: 162 claims, 131 correct, 22 partly, 9 wrong.
   The re-run of P4 asking for every row returned all 41 IOC rows, all correct. The wrong claims in batch 2:
   a suspected C2 server labelled "Confirmed", a misreading of a Suricata `threshold`, and two P10 objections
   to wording the report does not use. Details in `validation/validation-table.md`.
-- The four wrong claims in the first batch:
+- The five wrong claims in the first batch:
   1. `-sS -V -O` instead of `-sS -sV -O` for the Nmap scan.
   2. "the active traffic represents lab simulations" applied to the three malware captures, which are
      real public malware traffic analysed offline. Only the Nmap capture is a simulation.
   3. "the VirusTotal date 2026-11-23 is in the future". It was five days in the past; the model has no
      clock and reasoned itself into distrusting a valid date.
   4. "1,018 resets" in the MITRE output. The figure is in the Week 3 MITRE table, but no log, filter or report supports it, so it should not have been repeated.
+  5. "SID 3000006 only catches FIN+SYN+PSH+URG". The rule matches any SYN+FIN packet.
 - Lessons:
   - The model copies tables faithfully. All 8 IOC rows came back with the right value, sample and
     confidence, and it kept defanging and hashes intact.
@@ -225,7 +226,7 @@ The comparison below should be read with that distinction in mind.
 | Criterion | Manual investigation | AI-assisted investigation (`qwen3.5:9b`, local) |
 |---|---|---|
 | Evidence access | Direct access to packets, Zeek logs and Suricata alerts | Text reports only; cannot see packets and cannot verify claims independently |
-| Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 131 of 162 claims correct, 23 partly correct, 8 wrong; slips in flags, dates and counts |
+| Accuracy | Figures derived from the tools and reproducible; one unsupported figure ("1,018 resets") was identified and excluded | 131 of 162 claims correct, 22 partly correct, 9 wrong; slips in flags, dates and counts |
 | Fabrication risk | Low; values were traced to logs, captures or reports, with the exceptions listed in section 7 (one unsupported figure, "1,018 resets", and screenshot-derived details) | No IP, domain, hash or port was invented in these runs, but the risk is inherent to a 9B model and was not eliminated |
 | Coverage and completeness | Complete IOC list of 41 rows; DGA and web shell absence recorded | Partial in the first run: 8 of the 41 IOC rows (a re-run asking for every row returned all 41); the Pikabot C2 finding is missing from its executive summary; the "not observed" rows were dropped |
 | Handling of structured data | Accurate but labour-intensive | Strong: copied table values, defanging and hashes faithfully |
