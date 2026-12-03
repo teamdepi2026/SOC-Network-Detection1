@@ -76,7 +76,7 @@ The Week 3 PCAP is stored in `pcaps/`. Its SHA256 hash is recorded in `pcap-hash
 - Rule 3000001 counts SYNs, not distinct ports. Rule 3000006 only catches the illegal SYN+FIN flag combination.
 - Rules 3000004 and 3000005 are IOC based (one JA3, one IP): they match this sample and miss new servers or client updates.
 - The baseline is small (7 PCAPs, 871 packets, one host), so 0 alerts there is weak evidence.
-- The saved logs in `logs/suricata/` came from the four-rule run; re-run the replays to refresh them with the six rules.
+- The saved logs in `logs/suricata/` were refreshed with the six-rule replay and match the results above.
 - Time note: Suricata `fast.log` shows 18:18 and Wireshark shows 23:18 for the same scan event; the difference is the display timezone.
 
 ## Reproduction

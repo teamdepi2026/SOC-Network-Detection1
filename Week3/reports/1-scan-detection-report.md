@@ -47,7 +47,7 @@ SID 3000001 in `detection/lab-rules.rules` alerts on 100 SYNs from one source in
 SID 3000006 (`flags:SF+`, limit 1 alert per 60 s per source) targets the 20 FIN+SYN+PSH+URG probes from 3.2. It is an illegal flag combination, so it needs no volume threshold.
 
 ### 4.2 Replay result
-Replaying `nmap-scan.pcapng` through Suricata 8.0.8 with the six rules in `lab-rules.rules` produced **two alerts**: SID 3000001 (SYN scan) and SID 3000006 (SYN+FIN probe), one each. Each fired once for the whole scan, not once per packet. The saved log `logs/suricata/nmap-scan-fast.log` came from the earlier four-rule run (SID 3000001 only); re-run the replay to refresh it.
+Replaying `nmap-scan.pcapng` through Suricata 8.0.8 with the six rules in `lab-rules.rules` produced **two alerts**: SID 3000001 (SYN scan) and SID 3000006 (SYN+FIN probe), one each. Each fired once for the whole scan, not once per packet. The saved log `logs/suricata/nmap-scan-fast.log` was refreshed with the six-rule replay and contains both alerts.
 
 Time note: `fast.log` shows the event at 18:18 and Wireshark shows 23:18. It is the same event (same source port 38152); the difference is the timezone used for display.
 
