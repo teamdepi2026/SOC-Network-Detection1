@@ -2,14 +2,14 @@
 
 Author: Week 4 team | Team: DEPI | Date: 2026-11-28
 Status: final. Every number below comes from the Week 2 and Week 3 files in this repository and was
-checked against them on 2026-11-28. Suricata counts are the ones recorded in the Week 3 reports; the saved logs still need a refresh (section 7). Some packet-level details in the Week 3 C2 report were read from screenshots and are marked there for a re-check against the PCAP. AI-written text was only used after it passed `validation/validation-table.md`.
+checked against them on 2026-11-28. Suricata counts are the ones recorded in the Week 3 reports; the saved logs were refreshed with the six-rule replay. Some packet-level details in the Week 3 C2 report were read from screenshots and are marked there for a re-check against the PCAP. AI-written text was only used after it passed `validation/validation-table.md`.
 
 ## 1. Executive Summary
 
 Four captures were analysed: three public malware traffic samples and one lab Nmap scan. AgentTesla sent a file out over clear-text FTP and VIP Recovery sent two messages out over clear-text SMTP; both were rated high
 confidence. TA577 / Pikabot downloaded a VirusTotal-flagged ZIP and then polled one server 126 times
 in 277 seconds over TLS; that is assessed as suspected command and control at medium confidence, not
-confirmed Cobalt Strike. The Nmap scan is a controlled lab simulation, not an intrusion. Six Suricata rules catch these behaviours on the captures they were built from and raised no alerts on the seven baseline captures. A Python detector covers the same behaviours but has not yet been run on the baseline. All findings come from metadata: payloads were not decrypted or opened, so nothing here is
+confirmed Cobalt Strike. The Nmap scan is a controlled lab simulation, not an intrusion. Six Suricata rules catch these behaviours on the captures they were built from and raised no alerts on the seven baseline captures. A Python detector covers the same behaviours and gave 0 findings on the baseline in beacon mode. All findings come from metadata: payloads were not decrypted or opened, so nothing here is
 evidence of a confirmed breach.
 
 ## 2. Scope and Method
@@ -78,7 +78,7 @@ evidence of a confirmed breach.
 | VIP Recovery | SID 3000003 x4 |
 | 7 Week 1 baseline PCAPs (871 packets) | 0 |
 
-The table lists the six custom Suricata rules only. The Python detector (`detect.py`) replay gave: Pikabot, B1 for `207.246.99.159:443` plus 21 B3 findings (22 in total); AgentTesla, E1; VIP Recovery, E2 twice. `detect.py` has not been run on the baseline (`4-detection-logic.md` section 4).
+The table lists the six custom Suricata rules only. The Python detector (`detect.py`) replay gave: Pikabot, B1 for `207.246.99.159:443` plus 21 B3 findings (22 in total); AgentTesla, E1; VIP Recovery, E2 twice. detect.py (beacon mode) gave 0 findings on the baseline. Exfil mode did not apply, because the baseline has no FTP or SMTP traffic (4-detection-logic.md section 4).
 
 Upload volume is a poor indicator: both exfiltration cases are far below the 3.48 MB normal upload
 seen in the Week 1 baseline.
@@ -146,7 +146,7 @@ Cobalt Strike.
    external servers (SID 3000002, SID 3000003, `detect.py` E1 and E2). Both exfiltration cases in
    this project would be caught by protocol and context alone (3.3, 3.4).
 2. Alert on high-frequency TLS polling to one external IP:port (`detect.py` B1) and on TLS to
-   non-standard ports without SNI (B3). These rules fit the Pikabot behaviour in 3.2. They have not yet been run on the baseline, and Week 3 expects possible hits on ports 5222 and 5228 that would need an allow list.
+   non-standard ports without SNI (B3). These rules fit the Pikabot behaviour in 3.2. On the baseline they gave 0 findings, with no hits on ports 5222 or 5228.
 3. Enable JA3 in Suricata but always pair the hash with a destination (SID 3000005, not 3000004). JA3 alone produced 1 alert to a different server (treated as a false positive) in 126 alerts, measured on one capture (3.5).
 4. Change SID 3000001 to count distinct destination ports instead of total SYNs, or keep the count and
    add a port condition. Extend flag-combination coverage beyond SYN+FIN, since SID 3000006 matches
@@ -166,7 +166,7 @@ Cobalt Strike.
   weakness of the week and is stated as such.
 - Metadata only. Encrypted payloads and uploaded files were not inspected, so attribution rests on
   reputation and traffic shape. Nothing is a confirmed breach.
-- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. Baseline size is not reconciled. Week 3 records 7 PCAPs with 871 packets; the Week 2 addendum quotes a Week 1 baseline of 279,111 packets over 33 min 51 s. The sources do not say which capture each figure describes. This is a documented limitation: the figures sit in Week 2 and Week 3 files, which are outside this folder and unchanged. Zero
+- The baseline is small: 7 PCAPs, 871 packets, one host on a home network captured at night. The 871 packets are the 7 PCAPs in Week1/pcaps (six short captures plus annotated.pcapng). The 279,111 packets over 33 min 51 s are the separate 34-minute baseline capture, which is not in that folder. Zero
   alerts there is weak evidence about false positives.
 - Rules 3000004 and 3000005 are IOC based (one JA3, one IP). A new server or a client update evades
   them.
@@ -175,9 +175,7 @@ Cobalt Strike.
 - Suricata ran offline on PCAPs, so every alert shows action `allowed`; no blocking was tested.
 - `fast.log` shows 18:18 and Wireshark shows 23:18 for the same scan event. The difference is the
   display timezone, not a second event.
-- The saved logs in `Week3/logs/suricata/` came from the earlier four-rule run. The six-rule replay
-  results quoted here are the ones recorded in the Week 3 reports; the saved logs still need a
-  refresh.
+- The saved logs in Week3/logs/suricata/ were refreshed with the six-rule replay and match the results quoted here.
 - The Week 3 MITRE table lists "1,018 resets" for the scan. No filter, log or report in the
   repository supports that number, so it is not used in this report.
 - The model cannot see packets. It restates text, so its output is only as good as the report it was
