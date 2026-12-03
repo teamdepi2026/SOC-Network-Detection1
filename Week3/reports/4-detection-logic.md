@@ -41,7 +41,7 @@ python3 detection/detect.py exfil --ftp DEPI-Week2-final/Week2/logs/agenttesla/z
 |---|---|
 | `detect.py` on synthetic Zeek logs (polling, regular beacon, non-standard-port TLS, STOR, SMTP, large upload, allow list) | Done: every rule fired on its pattern and stayed quiet on benign cases |
 | `detect.py` on the real Pikabot, AgentTesla and VIP logs (`DEPI-Week2-final/Week2/logs/...`) | Result: Pikabot gave B1 for 207.246.99.159:443 and 21 B3 lines (22 findings); AgentTesla gave E1; VIP Recovery gave E2 twice. All match the expected results |
-| `detect.py` on the Week 1 baseline (Zeek on Kali, never commit the baseline) | Not recorded yet. Expect possible hits on ports 5222/5228 (messaging/push); add legitimate destinations to the allow list |
+| `detect.py` (beacon mode) on the 7 Week 1 baseline PCAPs (871 packets), Zeek run through Docker | Result: 0 findings. Exfil mode not applicable: no FTP or SMTP traffic in the baseline. Small baseline, so weak evidence |
 | Suricata syntax: `sudo suricata -T -c /etc/suricata/suricata.yaml -S detection/lab-rules.rules` | Result: configuration loaded successfully with all 6 rules (Suricata 8.0.8). `sudo` is needed only because `/var/log/suricata/` is not writable by the user |
 | Replay `nmap-scan.pcapng` (2,630 packets) | Result: SID 3000001 x1 and SID 3000006 x1 (1 alert for the 20 FIN+SYN probes, by design) |
 | Replay Week 2 Pikabot PCAP | Result: SID 3000004 x126 (125 to 207.246.99.159, 1 to 20.189.173.18) and SID 3000005 x125 |

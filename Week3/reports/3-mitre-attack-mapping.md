@@ -4,7 +4,7 @@ Technique IDs follow ATT&CK Enterprise. Confidence refers to how directly the ev
 
 | Tactic | Technique | Evidence | Source | Confidence |
 |---|---|---|---|---|
-| Reconnaissance | T1595 Active Scanning | 1,069 SYN packets from one host to one target in a lab Nmap scan (`-sS -sV -O`); 1,018 resets | `nmap-scan.pcapng` (lab simulation) | High (simulation) |
+| Reconnaissance | T1595 Active Scanning | 1,069 SYN packets from one host to one target in a lab Nmap scan (`-sS -sV -O`) | `nmap-scan.pcapng` (lab simulation) | High (simulation) |
 | Reconnaissance | T1592 Gather Victim Host Information (closest match) | 20 OS-fingerprinting probe packets with FIN+SYN+PSH+URG set (illegal flag combination), all to port 22 (5 probes, 1 original + 3 retransmissions each). Other probe types were not counted. Suricata SID 3000006 alerts on the FIN+SYN combination | lab scan | Medium |
 | Discovery | T1046 Network Service Discovery | Open ports 22 and 80 identified; `GET /nmaplowercheck…`, `/HNAP1`, `/evox/about`, `POST /sdk` probes | lab scan | High (simulation) |
 | Command and Control | T1105 Ingress Tool Transfer | `TD.zip` (85,834 B, SHA256 `83e9f14a…`) downloaded over HTTP from 41[.]185[.]8[.]61 | Pikabot PCAP, Zeek files.log | High |
